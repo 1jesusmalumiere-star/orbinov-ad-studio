@@ -1,6 +1,5 @@
 import base64
 import json
-import os
 import re
 import time
 from datetime import datetime
@@ -14,7 +13,7 @@ import streamlit as st
 # ==============================================================================
 
 st.set_page_config(
-    page_title="ORBINOV Ad Studio — Multi-Angles Andromeda 2.0",
+    page_title="ORBINOV Ad Studio V2 — Mode Pilote IA",
     page_icon="🎬",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -33,81 +32,6 @@ DEFAULT_GEMINI_MODELS = [
     "gemini-2.5-flash",
 ]
 
-DEFAULT_ANGLES = [
-    {
-        "id": "spot_1",
-        "code": "Spot 1",
-        "angle": "Problème / Choc Stop-Scroll",
-        "funnel": "TOFU (Découverte)",
-        "objectif": "Interpeller dès 0:00 sur une statistique contre-intuitive, une habitude coûteuse ou une friction réelle.",
-        "style": "Style 6 — Luxe Agence & Cascade 3D Haute Énergie",
-        "voix": "Masculine grave, posée et dynamique",
-        "motion": True,
-        "end_card": "End-Card Architecturale Sombre (Prestige)",
-        "afficher_prix": False,
-    },
-    {
-        "id": "spot_2",
-        "code": "Spot 2",
-        "angle": "Transformation / Avant-Après",
-        "funnel": "TOFU → Désir",
-        "objectif": "Montrer un contraste visuel et émotionnel franc entre la situation de blocage initiale et le résultat concret obtenu.",
-        "style": "Style 1 — Solaire Organique & Pureté",
-        "voix": "Féminine vive, chaleureuse et assurée",
-        "motion": False,
-        "end_card": "End-Card Éditoriale Lumineuse Crème & Pierre",
-        "afficher_prix": False,
-    },
-    {
-        "id": "spot_3",
-        "code": "Spot 3",
-        "angle": "Preuve Sociale & Crédibilité",
-        "funnel": "MOFU (Considération)",
-        "objectif": "Rassurer et crédibiliser en montrant que d'autres clients réels ont déjà testé, validé et obtenu des résultats avec le produit au centre.",
-        "style": "Style 2 — Documentaire Urbain & Commerce Réel",
-        "voix": "Masculine naturelle, crédible et terrain",
-        "motion": False,
-        "end_card": "End-Card Performance Titane & Rayons Dorés",
-        "afficher_prix": False,
-    },
-    {
-        "id": "spot_4",
-        "code": "Spot 4",
-        "angle": "Levée d'Objection (« Même si... »)",
-        "funnel": "MOFU (Considération)",
-        "objectif": "Casser le doute n°1 qui freine l'achat (manque de temps, peur de la complexité, méfiance, budget) avec une démonstration ultra-simple.",
-        "style": "Style 5 — Lifestyle Café + Horlogerie / Architecture 3D & Motion",
-        "voix": "Féminine rassurante, claire et directe",
-        "motion": True,
-        "end_card": "End-Card Performance Titane & Rayons Dorés",
-        "afficher_prix": False,
-    },
-    {
-        "id": "spot_5",
-        "code": "Spot 5",
-        "angle": "Coût d'Opportunité / Effet Miroir",
-        "funnel": "Désir / Urgence",
-        "objectif": "Comparer le coût de l'offre à une dépense banale du quotidien ou montrer l'écart entre ceux qui agissent et ceux qui stagnent.",
-        "style": "Style 4 — Métaphore Visuelle & Performance",
-        "voix": "Masculine incisive et rythmée",
-        "motion": True,
-        "end_card": "End-Card Architecturale Sombre (Prestige)",
-        "afficher_prix": False,
-    },
-    {
-        "id": "spot_6",
-        "code": "Spot 6",
-        "angle": "Offre Irrésistible & Action Directe",
-        "funnel": "BOFU (Conversion)",
-        "objectif": "Déclencher le passage à l'action immédiat : offre claire, prix ou avantage exceptionnel, simplicité de commande et CTA direct.",
-        "style": "Style 3 — Gastronomie & Lifestyle Chaleureux",
-        "voix": "Féminine dynamique et orientée action",
-        "motion": True,
-        "end_card": "End-Card Performance Titane & Rayons Dorés",
-        "afficher_prix": True,
-    },
-]
-
 STYLES_VISUELS = [
     "Style 1 — Solaire Organique & Pureté",
     "Style 2 — Documentaire Urbain & Commerce Réel",
@@ -124,21 +48,93 @@ END_CARDS = [
     "Réutilisation d'une End-Card existante du client",
 ]
 
+DEFAULT_ANGLES = [
+    {
+        "id": "spot_1",
+        "code": "Spot 1",
+        "angle": "Problème / Choc Stop-Scroll",
+        "funnel": "TOFU (Découverte)",
+        "style": STYLES_VISUELS[5],
+        "voix": "Masculine grave, posée et dynamique",
+        "motion": True,
+        "end_card": END_CARDS[0],
+        "afficher_prix": False,
+    },
+    {
+        "id": "spot_2",
+        "code": "Spot 2",
+        "angle": "Transformation / Avant-Après",
+        "funnel": "TOFU → Désir",
+        "style": STYLES_VISUELS[0],
+        "voix": "Féminine vive, chaleureuse et assurée",
+        "motion": False,
+        "end_card": END_CARDS[2],
+        "afficher_prix": False,
+    },
+    {
+        "id": "spot_3",
+        "code": "Spot 3",
+        "angle": "Preuve Sociale & Crédibilité",
+        "funnel": "MOFU (Considération)",
+        "style": STYLES_VISUELS[1],
+        "voix": "Masculine naturelle, crédible et terrain",
+        "motion": False,
+        "end_card": END_CARDS[1],
+        "afficher_prix": False,
+    },
+    {
+        "id": "spot_4",
+        "code": "Spot 4",
+        "angle": "Levée d'Objection (« Même si... »)",
+        "funnel": "MOFU (Considération)",
+        "style": STYLES_VISUELS[4],
+        "voix": "Féminine rassurante, claire et directe",
+        "motion": True,
+        "end_card": END_CARDS[1],
+        "afficher_prix": False,
+    },
+    {
+        "id": "spot_5",
+        "code": "Spot 5",
+        "angle": "Coût d'Opportunité / Effet Miroir",
+        "funnel": "Désir / Urgence",
+        "style": STYLES_VISUELS[3],
+        "voix": "Masculine incisive et rythmée",
+        "motion": True,
+        "end_card": END_CARDS[0],
+        "afficher_prix": False,
+    },
+    {
+        "id": "spot_6",
+        "code": "Spot 6",
+        "angle": "Offre Irrésistible & Action Directe",
+        "funnel": "BOFU (Conversion)",
+        "style": STYLES_VISUELS[2],
+        "voix": "Féminine dynamique et orientée action",
+        "motion": True,
+        "end_card": END_CARDS[1],
+        "afficher_prix": True,
+    },
+]
+
 DEFAULT_SYSTEM_MEMORY = """RÈGLES SYSTÈME NON NÉGOCIABLES (MÉTHODE ORBINOV + ANDROMEDA 2.0 + JUNIOR MONKOUN) :
 
-1. LOGIQUE META ANDROMEDA 2.0 (DIVERSIFICATION RÉELLE) :
+1. RÔLE DE DIRECTEUR CRÉATIF PROACTIF :
+- Ne te contente jamais de recopier les infos brutes de l'utilisateur : analyse-les, élève le niveau stratégique, clarifie le positionnement, trouve les douleurs psychologiques profondes et propose les meilleurs choix créatifs adaptés au secteur.
+
+2. LOGIQUE META ANDROMEDA 2.0 (DIVERSIFICATION RÉELLE) :
 - La créative EST le ciblage : l'algorithme lit l'image, le visage, le décor, le texte et le son.
 - Deux publicités avec le même visage, le même décor ou le même message comptent comme UNE SEULE idée.
 - Chaque spot d'une même campagne DOIT porter un trio distinct : 1 sous-persona/moment de vie précis + 1 visage/profil différent + 1 situation/décor différent.
-- Signal clair dès 0:00 (première image + première phrase) : on doit comprendre immédiatement pour qui c'est et quel besoin/doute est traité.
+- Signal clair dès 0:00 (première image + première phrase) : on doit comprendre immédiatement pour qui c'est et quel problème/désir est traité.
 
-2. RÈGLE PRODUIT & CONVERSION :
+3. RÈGLE PRODUIT & CONVERSION :
 - Le vrai produit du client (ou sa preuve visuelle tangible) doit apparaître clairement dans TOUTES les créatives, quel que soit l'angle.
-- Structure 4 temps (25–30 s) : Stop-Scroll (0–2 s) → Tension/Problème (2–9 s) → Basculement & Preuve Visuelle (9–19 s) → Conversion simple (19–30 s).
-- Bannir tous les clichés publicitaires : « Dans un monde où... », « Ne cherchez plus », « Découvrez la révolution », « Mais ce n'est pas tout », « N'attendez plus », « Votre partenaire de confiance », « Votre satisfaction, notre priorité ».
+- Structure 4 temps (25–30 s, 55–75 mots) : Stop-Scroll (0–2 s) → Tension/Problème (2–9 s) → Basculement & Preuve Visuelle (9–19 s) → Conversion simple (19–30 s).
+- Bannir tous les clichés : « Dans un monde où... », « Ne cherchez plus », « Découvrez la révolution », « Mais ce n'est pas tout », « N'attendez plus », « Votre partenaire de confiance », « Votre satisfaction, notre priorité ».
 - Respect strict des politiques Meta Ads (zéro accusation personnelle agressive, zéro promesse médicale irréaliste).
 
-3. FILTRE ANTI-FAILLES VISUEL & AUDIO (IMAGES 9:16 & VIDÉO FLOW / VIDS) :
+4. FILTRE ANTI-FAILLES VISUEL & AUDIO (IMAGES 9:16 & VIDÉO FLOW / VIDS) :
 - Réalisme optique Sony FX3, lumière naturelle vivante et authentique, textures de peau réelles. Bannir : « 8K, unreal engine, octane render », rendu plastique IA.
 - ZÉRO code couleur hexadécimal (#...) dans les prompts : décrire les couleurs en anglais naturel.
 - Projection locale crédible adaptée au pays/ville de la cible (tenues adaptées au climat, décors et personnages authentiques).
@@ -162,7 +158,7 @@ CHECKLIST_ITEMS = [
 
 
 # ==============================================================================
-# UTILITAIRES DE PERSISTANCE (PROFILS API & PROJETS CLIENTS)
+# PERSISTANCE & UTILITAIRES
 # ==============================================================================
 
 def load_api_profiles() -> List[Dict[str, str]]:
@@ -177,19 +173,18 @@ def load_api_profiles() -> List[Dict[str, str]]:
 
 
 def save_api_profiles(profiles: List[Dict[str, str]]) -> None:
-    PROFILES_FILE.write_text(
-        json.dumps(profiles, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
+    try:
+        PROFILES_FILE.write_text(
+            json.dumps(profiles, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+    except Exception:
+        pass
 
 
 def slugify(text: str) -> str:
     text = text.strip().lower()
     text = re.sub(r"[^a-z0-9]+", "_", text)
     return text.strip("_") or "projet_client"
-
-
-def list_saved_projects() -> List[str]:
-    return sorted([p.stem for p in PROJECTS_DIR.glob("*.json")], reverse=True)
 
 
 def create_empty_project() -> Dict[str, Any]:
@@ -199,6 +194,7 @@ def create_empty_project() -> Dict[str, Any]:
             **item,
             "persona_specifique": "",
             "decor_specifique": "",
+            "pourquoi_ca_vend": "",
             "script_brut": "",
             "script_poli": "",
             "pack_suno": "",
@@ -208,23 +204,23 @@ def create_empty_project() -> Dict[str, Any]:
             "prompts_images": "",
             "prompts_video": "",
             "ad_copy": "",
-            "last_provider_info": "",
         }
     return {
         "project_name": "",
         "updated_at": datetime.now().strftime("%Y-%m-%d %H:%M"),
+        "raw_input": "",
+        "ai_diagnosis": "",
         "brief": {
             "marque": "",
             "secteur": "",
             "produit": "",
             "cible": "",
-            "localisation": "Yaoundé et Douala, Cameroun",
+            "localisation": "Cameroun / Afrique francophone",
             "probleme": "",
             "offre_prix": "",
-            "cta": "Clique sur le lien et écris COMMANDE sur WhatsApp",
+            "cta": "",
             "coordonnees": "",
             "couleurs_matieres": "",
-            "assets_notes": "",
             "nb_spots": 5,
         },
         "images_audit": "",
@@ -237,26 +233,7 @@ def create_empty_project() -> Dict[str, Any]:
     }
 
 
-def save_project_to_disk(project: Dict[str, Any]) -> str:
-    marque = project["brief"].get("marque") or "nouveau_client"
-    name = project.get("project_name") or f"{datetime.now().strftime('%Y%m%d')}_{slugify(marque)}"
-    project["project_name"] = name
-    project["updated_at"] = datetime.now().strftime("%Y-%m-%d %H:%M")
-    path = PROJECTS_DIR / f"{name}.json"
-    path.write_text(json.dumps(project, ensure_ascii=False, indent=2), encoding="utf-8")
-    return name
-
-
-def load_project_from_disk(name: str) -> Dict[str, Any]:
-    path = PROJECTS_DIR / f"{name}.json"
-    data = json.loads(path.read_text(encoding="utf-8"))
-    base = create_empty_project()
-    base.update(data)
-    return base
-
-
-def get_audio_duration_seconds(audio_bytes: bytes, filename: str) -> Optional[float]:
-    """Tente de mesurer la durée exacte de l'audio via mutagen (si installé)."""
+def get_audio_duration_seconds(audio_bytes: bytes) -> Optional[float]:
     try:
         from io import BytesIO
         from mutagen import File as MutagenFile
@@ -271,7 +248,7 @@ def get_audio_duration_seconds(audio_bytes: bytes, filename: str) -> Optional[fl
 
 def guess_mime_type(filename: str, fallback: str = "application/octet-stream") -> str:
     ext = Path(filename).suffix.lower()
-    mapping = {
+    return {
         ".png": "image/png",
         ".jpg": "image/jpeg",
         ".jpeg": "image/jpeg",
@@ -280,19 +257,33 @@ def guess_mime_type(filename: str, fallback: str = "application/octet-stream") -
         ".wav": "audio/wav",
         ".m4a": "audio/mp4",
         ".ogg": "audio/ogg",
-        ".aac": "audio/aac",
-    }
-    return mapping.get(ext, fallback)
+    }.get(ext, fallback)
+
+
+def extract_json_object(raw_text: str) -> Optional[Dict[str, Any]]:
+    text = raw_text.strip()
+    if text.startswith("```"):
+        text = re.sub(r"^```(?:json)?\s*", "", text)
+        text = re.sub(r"\s*```$", "", text)
+    try:
+        return json.loads(text)
+    except Exception:
+        match = re.search(r"\{.*\}", text, flags=re.DOTALL)
+        if match:
+            try:
+                return json.loads(match.group(0))
+            except Exception:
+                return None
+    return None
 
 
 # ==============================================================================
-# CLIENT IA UNIFIÉ (GOOGLE AI STUDIO GEMINI + OPENROUTER / ARENA API)
+# CLIENT IA UNIFIÉ
 # ==============================================================================
 
 def list_available_models(provider: str, api_key: str, base_url: str = "") -> Tuple[List[str], str]:
     if not api_key.strip():
         return [], "Ajoute d'abord une clé API."
-
     start = time.time()
     try:
         if provider == "Google AI Studio (Gemini)":
@@ -308,23 +299,22 @@ def list_available_models(provider: str, api_key: str, base_url: str = "") -> Tu
                     models.append(name)
             models = sorted(list(dict.fromkeys(models)), reverse=True)
             elapsed = round(time.time() - start, 2)
-            return models or DEFAULT_GEMINI_MODELS, f"Connexion réussie en {elapsed} s ({len(models)} modèles trouvés)."
-
+            return models or DEFAULT_GEMINI_MODELS, f"OK en {elapsed} s ({len(models)} modèles détectés)."
         else:
             from openai import OpenAI
 
             url = base_url.strip() or (
                 "https://openrouter.ai/api/v1"
-                if provider == "OpenRouter (Compatible OpenAI)"
+                if "OpenRouter" in provider
                 else "https://api.arena.ai/v1"
             )
             client = OpenAI(api_key=api_key.strip(), base_url=url)
             resp = client.models.list()
             models = sorted([m.id for m in resp.data if getattr(m, "id", None)])
             elapsed = round(time.time() - start, 2)
-            return models, f"Connexion réussie en {elapsed} s ({len(models)} modèles trouvés)."
+            return models, f"OK en {elapsed} s ({len(models)} modèles détectés)."
     except Exception as e:
-        return [], f"Erreur de connexion : {e}"
+        return [], f"Erreur : {e}"
 
 
 def call_ai(
@@ -335,8 +325,8 @@ def call_ai(
     images: Optional[List[Tuple[str, bytes, str]]] = None,
     audio: Optional[Tuple[str, bytes, str]] = None,
     temperature: float = 0.7,
+    expect_json: bool = False,
 ) -> Tuple[str, float]:
-    """Appelle le fournisseur IA sélectionné. Images et audio nécessitent Gemini."""
     provider = profile.get("provider", "Google AI Studio (Gemini)")
     api_key = profile.get("api_key", "").strip()
     base_url = profile.get("base_url", "").strip()
@@ -363,29 +353,30 @@ def call_ai(
             contents.append(f"[FICHIER AUDIO FINAL : {fname}]")
             contents.append(types.Part.from_bytes(data=aud_bytes, mime_type=mime))
 
+        cfg_kwargs: Dict[str, Any] = {
+            "system_instruction": system_instruction,
+            "temperature": temperature,
+        }
+        if expect_json:
+            cfg_kwargs["response_mime_type"] = "application/json"
+
         response = client.models.generate_content(
             model=model,
             contents=contents,
-            config=types.GenerateContentConfig(
-                system_instruction=system_instruction,
-                temperature=temperature,
-            ),
+            config=types.GenerateContentConfig(**cfg_kwargs),
         )
-        elapsed = round(time.time() - t0, 2)
-        return (response.text or "").strip(), elapsed
+        return (response.text or "").strip(), round(time.time() - t0, 2)
 
     else:
         if audio:
             raise ValueError(
-                "L'analyse directe d'un fichier audio MP3/WAV nécessite un profil 'Google AI Studio (Gemini)'. "
-                "Bascule sur un profil Gemini dans la barre latérale pour cette étape."
+                "L'écoute directe d'un MP3/WAV nécessite un profil 'Google AI Studio (Gemini)'."
             )
-
         from openai import OpenAI
 
         url = base_url or (
             "https://openrouter.ai/api/v1"
-            if provider == "OpenRouter (Compatible OpenAI)"
+            if "OpenRouter" in provider
             else "https://api.arena.ai/v1"
         )
         client = OpenAI(api_key=api_key, base_url=url)
@@ -409,9 +400,7 @@ def call_ai(
                 {"role": "user", "content": user_content},
             ],
         )
-        elapsed = round(time.time() - t0, 2)
-        text = resp.choices[0].message.content or ""
-        return text.strip(), elapsed
+        return (resp.choices[0].message.content or "").strip(), round(time.time() - t0, 2)
 
 
 def log_benchmark(project: Dict[str, Any], step: str, profile_name: str, model: str, elapsed: float) -> None:
@@ -429,65 +418,25 @@ def log_benchmark(project: Dict[str, Any], step: str, profile_name: str, model: 
 
 
 # ==============================================================================
-# GÉNÉRATEURS DE PROMPTS CONTEXTUELS
+# CONSTRUCTEURS DE CONTEXTE
 # ==============================================================================
 
 def build_brief_summary(project: Dict[str, Any]) -> str:
     b = project["brief"]
-    lines = [
-        f"- Marque : {b.get('marque') or '[Non précisé]'}",
-        f"- Secteur : {b.get('secteur') or '[Non précisé]'}",
-        f"- Produit / Service : {b.get('produit') or '[Non précisé]'}",
-        f"- Cible précise : {b.get('cible') or '[Non précisé]'}",
-        f"- Localisation (projection locale) : {b.get('localisation') or '[Non précisé]'}",
-        f"- Problème principal résolu : {b.get('probleme') or '[Non précisé]'}",
-        f"- Offre / Prix : {b.get('offre_prix') or '[Optionnel]'}",
-        f"- CTA exact : {b.get('cta') or '[Non précisé]'}",
-        f"- Coordonnées End-Card : {b.get('coordonnees') or '[Non précisé]'}",
-        f"- Couleurs & matières de marque (en mots, sans hex) : {b.get('couleurs_matieres') or '[Adaptées au secteur]'}",
-        f"- Assets disponibles : {b.get('assets_notes') or '[Voir audit images]'}",
-    ]
-    return "\n".join(lines)
-
-
-def build_lmarena_mega_prompt(project: Dict[str, Any]) -> str:
-    nb = project["brief"].get("nb_spots", 5)
-    active_spots = DEFAULT_ANGLES[:nb]
-    angles_block = []
-    for item in active_spots:
-        s = project["spots"][item["id"]]
-        prix_note = "Afficher clairement le prix / l'offre directe ici." if s.get("afficher_prix") else "Ne pas afficher le prix ici (focus désir/preuve/problème)."
-        angles_block.append(
-            f"{s['code']} — {s['angle']} ({s['funnel']}) | Style visuel prévu : {s['style']} | "
-            f"Voix : {s['voix']} | {prix_note}"
-        )
-
-    audit_resume = project.get("images_audit", "").strip()
-    audit_section = (
-        f"\nCONTEXTE VISUEL RÉEL DU CLIENT (issu de l'audit de ses vraies photos) :\n{audit_resume[:2500]}\n"
-        if audit_resume
-        else ""
+    return "\n".join(
+        [
+            f"- Marque : {b.get('marque') or '[À préciser]'}",
+            f"- Secteur : {b.get('secteur') or '[À préciser]'}",
+            f"- Produit / Service : {b.get('produit') or '[À préciser]'}",
+            f"- Cible : {b.get('cible') or '[À préciser]'}",
+            f"- Localisation : {b.get('localisation') or '[À préciser]'}",
+            f"- Douleur / Problème : {b.get('probleme') or '[À préciser]'}",
+            f"- Offre / Prix : {b.get('offre_prix') or '[Optionnel]'}",
+            f"- CTA : {b.get('cta') or '[À préciser]'}",
+            f"- Coordonnées End-Card : {b.get('coordonnees') or '[À préciser]'}",
+            f"- Couleurs & matières (sans hex) : {b.get('couleurs_matieres') or '[Adaptées au secteur]'}",
+        ]
     )
-
-    return f"""Tu es un Directeur Créatif et Stratège Meta Ads (Andromeda 2.0 : Facebook, Instagram, TikTok) spécialisé dans les publicités vidéo courtes de 25 à 30 secondes à très forte conversion.
-
-BRIEF CLIENT :
-{build_brief_summary(project)}
-{audit_section}
-MISSION :
-Rédige {nb} scripts publicitaires complets (entre 55 et 75 mots chacun, pour 25 à 30 secondes parlées), conçus comme {nb} IDÉES RADICALEMENT DISTINCTES pour Meta Andromeda 2.0 :
-{chr(10).join(angles_block)}
-
-RÈGLES OBLIGATOIRES (ZÉRO DOUBLON ALGORITHMIQUE) :
-1. Pour chaque spot, définis d'abord en 2 lignes :
-   - Sous-persona & moment de vie précis (différent des autres spots)
-   - Visage/Profil & Décor principal (différent des autres spots)
-   - Comment le vrai produit du client apparaît visuellement dans ce spot.
-2. Chaque script doit suivre la structure 4 temps : Stop-Scroll dès 0:00 (0–2 s) → Tension/Problème (2–9 s) → Basculement & Preuve visuelle (9–19 s) → Conversion simple (19–30 s).
-3. Signal clair dès la première phrase : le prospect doit savoir immédiatement si la pub lui parle.
-4. Langage naturel, humain, crédible, phrases courtes. Interdiction absolue des clichés : "Dans un monde où...", "Ne cherchez plus", "Découvrez la révolution", "Mais ce n'est pas tout", "N'attendez plus".
-5. Termine chaque script par le CTA exact et le nom de la marque : {project['brief'].get('marque') or '[MARQUE]'}.
-6. Respect strict des règles Meta Ads (zéro accusation personnelle agressive, zéro promesse médicale exagérée)."""
 
 
 def build_other_spots_context(project: Dict[str, Any], current_spot_id: str) -> str:
@@ -495,65 +444,84 @@ def build_other_spots_context(project: Dict[str, Any], current_spot_id: str) -> 
     for sid, s in project["spots"].items():
         if sid == current_spot_id:
             continue
-        if s.get("prompts_images") or s.get("decor_specifique") or s.get("script_brut"):
-            snippet = (s.get("decor_specifique") or s.get("prompts_images") or s.get("script_brut"))[:250].replace("\n", " ")
-            lines.append(f"- {s['code']} ({s['angle']} | {s['style']}) : {snippet}...")
+        if s.get("decor_specifique") or s.get("prompts_images") or s.get("script_brut"):
+            snippet = (s.get("decor_specifique") or s.get("persona_specifique") or s.get("script_brut"))[:180].replace("\n", " ")
+            lines.append(f"- {s['code']} ({s['angle']} | {s['style']}) : {snippet}")
     if not lines:
-        return "Aucun autre spot généré pour l'instant."
-    return "DÉCORS & IDÉES DÉJÀ UTILISÉS DANS LES AUTRES SPOTS (NE PAS RÉPÉTER) :\n" + "\n".join(lines)
+        return "Aucun autre spot déjà figé."
+    return "DÉCORS & PERSONAS DÉJÀ PRIS PAR LES AUTRES SPOTS (INTERDICTION DE RÉPÉTER) :\n" + "\n".join(lines)
+
+
+def build_lmarena_prompt(project: Dict[str, Any]) -> str:
+    nb = project["brief"].get("nb_spots", 5)
+    angles_txt = []
+    for item in DEFAULT_ANGLES[:nb]:
+        s = project["spots"][item["id"]]
+        angles_txt.append(
+            f"- {s['code']} : {s['angle']} ({s['funnel']}) | Persona : {s.get('persona_specifique') or 'Distinct'} | "
+            f"Style : {s['style']} | Prix affiché : {'OUI' if s.get('afficher_prix') else 'NON'}"
+        )
+    audit = project.get("images_audit", "").strip()
+    audit_part = f"\nSYNTHÈSE DES VRAIES PHOTOS CLIENT :\n{audit[:2000]}\n" if audit else ""
+    return f"""Tu es un Directeur Créatif & Stratège Meta Ads (Andromeda 2.0) spécialisé en spots vidéo 25–30 s ultra-vendeurs.
+
+BRIEF PRO AMÉLIORÉ :
+{build_brief_summary(project)}
+{audit_part}
+Génère {nb} scripts complets (55–75 mots chacun) radicalement distincts pour Andromeda 2.0 :
+{chr(10).join(angles_txt)}
+
+Règles : Hook immédiat dès 0:00, zéro cliché ("Dans un monde où...", "Ne cherchez plus", "Découvrez la révolution"), 1 persona + 1 décor différent par spot, produit réel visible partout, conforme Meta Ads, CTA exact en fin de script."""
 
 
 def build_full_campaign_markdown(project: Dict[str, Any]) -> str:
     b = project["brief"]
     out = [
         f"# Campagne Publicitaire — {b.get('marque') or 'Client'}",
-        f"_Généré avec ORBINOV Ad Studio le {datetime.now().strftime('%d/%m/%Y %H:%M')}_\n",
-        "## 1. Brief Client",
+        f"_Généré avec ORBINOV Ad Studio V2 le {datetime.now().strftime('%d/%m/%Y %H:%M')}_\n",
+        "## 1. Brief Pro Structuré",
         build_brief_summary(project),
         "",
     ]
+    if project.get("ai_diagnosis"):
+        out += ["## 2. Recommandations Stratégiques du Directeur Créatif IA", project["ai_diagnosis"], ""]
     if project.get("images_audit"):
-        out += ["## 2. Audit du Lot d'Images Client", project["images_audit"], ""]
+        out += ["## 3. Audit du Lot d'Images Client", project["images_audit"], ""]
 
     nb = b.get("nb_spots", 5)
     for item in DEFAULT_ANGLES[:nb]:
         s = project["spots"][item["id"]]
         out += [
             f"## {s['code']} — {s['angle']} ({s['funnel']})",
+            f"- **Persona / Moment de vie** : {s.get('persona_specifique') or '—'}",
+            f"- **Décor / Univers** : {s.get('decor_specifique') or '—'}",
             f"- **Style visuel** : {s['style']}",
             f"- **Voix** : {s['voix']}",
             f"- **End-Card** : {s['end_card']}",
-            f"- **Audio** : {s.get('audio_nom') or 'Non importé'} ({s.get('audio_duree_sec') or 0} s)",
             "",
         ]
-        if s.get("script_brut"):
-            out += ["### Script brut", s["script_brut"], ""]
-        if s.get("script_poli"):
-            out += ["### Script poli (Voix-Off)", s["script_poli"], ""]
-        if s.get("pack_suno"):
-            out += ["### Pack Suno Pro", s["pack_suno"], ""]
-        if s.get("pack_flow_music"):
-            out += ["### Prompt Google Flow Music", s["pack_flow_music"], ""]
-        if s.get("prompts_images"):
-            out += ["### Prompts Images Ingrédients (9:16)", s["prompts_images"], ""]
-        if s.get("prompts_video"):
-            out += ["### Prompts Vidéo & Guide CapCut", s["prompts_video"], ""]
-        if s.get("ad_copy"):
-            out += ["### Textes Publicitaires (Facebook / TikTok)", s["ad_copy"], ""]
-
+        for title, field in [
+            ("Script", "script_brut"),
+            ("Script poli (Voix-Off)", "script_poli"),
+            ("Pack Suno Pro", "pack_suno"),
+            ("Google Flow Music", "pack_flow_music"),
+            ("Prompts Images Ingrédients 9:16", "prompts_images"),
+            ("Prompts Vidéo & Guide CapCut", "prompts_video"),
+            ("Textes Pub (Facebook / TikTok)", "ad_copy"),
+        ]:
+            if s.get(field):
+                out += [f"### {title}", s[field], ""]
     return "\n".join(out)
 
 
 # ==============================================================================
-# INITIALISATION DE L'ÉTAT DE SESSION
+# INITIALISATION SESSION
 # ==============================================================================
 
 if "project" not in st.session_state:
     st.session_state.project = create_empty_project()
-
 if "api_profiles" not in st.session_state:
     st.session_state.api_profiles = load_api_profiles()
-
 if "detected_models" not in st.session_state:
     st.session_state.detected_models = DEFAULT_GEMINI_MODELS.copy()
 
@@ -561,518 +529,465 @@ project = st.session_state.project
 
 
 # ==============================================================================
-# BARRE LATÉRALE : MULTI-COMPTES API + PROJETS SAUVEGARDÉS
+# BARRE LATÉRALE : COMPTES API + SAUVEGARDE / IMPORT CLOUD (.JSON)
 # ==============================================================================
 
 with st.sidebar:
-    st.title("🎬 ORBINOV Ad Studio")
-    st.caption("Workflow continu Multi-Angles • Andromeda 2.0")
+    st.title("🎬 ORBINOV Studio V2")
+    st.caption("Mode Pilote IA • Zéro saisie fastidieuse")
 
-    st.subheader("🔑 Comptes & Clés API")
-
+    st.subheader("🔑 Mes Comptes API")
     profiles = st.session_state.api_profiles
     profile_names = [p["name"] for p in profiles]
 
     active_profile: Optional[Dict[str, str]] = None
     if profile_names:
-        selected_name = st.selectbox(
-            "Compte actif (bascule en 1 clic)",
-            options=profile_names,
-            key="active_profile_name",
-        )
+        selected_name = st.selectbox("Compte actif (1 clic)", options=profile_names, key="active_profile_name")
         active_profile = next((p for p in profiles if p["name"] == selected_name), None)
         if active_profile:
             st.caption(f"Fournisseur : **{active_profile['provider']}**")
     else:
-        st.info("Ajoute ton premier compte Google AI Studio (gratuit) ci-dessous.")
+        st.info("Ajoute ta clé Google AI Studio (gratuite) ci-dessous.")
 
-    with st.expander("➕ Ajouter / Gérer mes comptes API", expanded=not bool(profile_names)):
-        new_name = st.text_input(
-            "Nom du profil",
-            placeholder="Ex. Gemini Compte A (Gratuit) / Compte B (Pro)",
-            key="new_prof_name",
-        )
+    with st.expander("➕ Ajouter / Gérer mes comptes", expanded=not bool(profile_names)):
+        new_name = st.text_input("Nom du compte", placeholder="Ex. Compte 1 (Simple) / Compte 2 (Pro)", key="np_n")
         new_provider = st.selectbox(
             "Fournisseur",
-            [
-                "Google AI Studio (Gemini)",
-                "OpenRouter (Compatible OpenAI)",
-                "Arena API (api.arena.ai)",
-            ],
-            key="new_prof_provider",
+            ["Google AI Studio (Gemini)", "OpenRouter (Compatible OpenAI)", "Arena API (api.arena.ai)"],
+            key="np_p",
         )
-        new_key = st.text_input("Clé API", type="password", key="new_prof_key")
-        new_base_url = ""
+        new_key = st.text_input("Clé API", type="password", key="np_k")
+        new_url = ""
         if new_provider != "Google AI Studio (Gemini)":
-            default_url = (
-                "https://openrouter.ai/api/v1"
-                if "OpenRouter" in new_provider
-                else "https://api.arena.ai/v1"
+            new_url = st.text_input(
+                "URL de base",
+                value="https://openrouter.ai/api/v1" if "OpenRouter" in new_provider else "https://api.arena.ai/v1",
+                key="np_u",
             )
-            new_base_url = st.text_input("URL de base", value=default_url, key="new_prof_url")
-
         c1, c2 = st.columns(2)
         if c1.button("💾 Enregistrer", use_container_width=True):
             if new_name.strip() and new_key.strip():
                 updated = [p for p in profiles if p["name"] != new_name.strip()]
-                updated.append(
-                    {
-                        "name": new_name.strip(),
-                        "provider": new_provider,
-                        "api_key": new_key.strip(),
-                        "base_url": new_base_url.strip(),
-                    }
-                )
+                updated.append({"name": new_name.strip(), "provider": new_provider, "api_key": new_key.strip(), "base_url": new_url.strip()})
                 st.session_state.api_profiles = updated
                 save_api_profiles(updated)
-                st.success(f"Profil « {new_name.strip()} » enregistré.")
+                st.success("Compte enregistré.")
                 st.rerun()
-            else:
-                st.warning("Renseigne un nom et une clé API.")
-
-        if active_profile and c2.button("🗑️ Supprimer actif", use_container_width=True):
+        if active_profile and c2.button("🗑️ Supprimer", use_container_width=True):
             updated = [p for p in profiles if p["name"] != active_profile["name"]]
             st.session_state.api_profiles = updated
             save_api_profiles(updated)
             st.rerun()
 
-    # Sélecteur de modèle + test dynamique
     if active_profile:
-        if st.button("🔍 Tester & lister les modèles du compte", use_container_width=True):
-            with st.spinner("Vérification de la clé API..."):
-                models_found, msg = list_available_models(
-                    active_profile["provider"],
-                    active_profile["api_key"],
-                    active_profile.get("base_url", ""),
-                )
+        if st.button("🔍 Tester & lister les modèles", use_container_width=True):
+            with st.spinner("Test en cours..."):
+                models_found, msg = list_available_models(active_profile["provider"], active_profile["api_key"], active_profile.get("base_url", ""))
             if models_found:
                 st.session_state.detected_models = models_found
                 st.success(msg)
             else:
                 st.error(msg)
 
-        model_options = st.session_state.detected_models or DEFAULT_GEMINI_MODELS
-        selected_model = st.selectbox("Modèle actif", options=model_options, index=0)
-        custom_model = st.text_input(
-            "Ou saisir un ID de modèle exact (optionnel)",
-            value="",
-            placeholder="Ex. gemini-3.8-flash",
-        )
+        selected_model = st.selectbox("Modèle actif", options=st.session_state.detected_models or DEFAULT_GEMINI_MODELS, index=0)
+        custom_model = st.text_input("ID modèle personnalisé (optionnel)", value="", placeholder="Ex. gemini-3.8-flash")
         if custom_model.strip():
             selected_model = custom_model.strip()
     else:
         selected_model = DEFAULT_GEMINI_MODELS[0]
 
     st.divider()
-    st.subheader("📁 Dossiers Projets Clients")
-
-    saved_list = list_saved_projects()
-    if saved_list:
-        chosen_proj = st.selectbox("Charger un projet sauvegardé", options=["— Choisir —"] + saved_list)
-        if chosen_proj != "— Choisir —" and st.button("📂 Ouvrir ce projet", use_container_width=True):
-            st.session_state.project = load_project_from_disk(chosen_proj)
-            st.success(f"Projet « {chosen_proj} » chargé.")
+    st.subheader("☁️ Sauvegarde Projet (Cloud)")
+    proj_json = json.dumps(project, ensure_ascii=False, indent=2).encode("utf-8")
+    proj_filename = f"projet_{slugify(project['brief'].get('marque') or 'client')}.json"
+    st.download_button(
+        "⬇️ Sauvegarder le projet (.json)",
+        data=proj_json,
+        file_name=proj_filename,
+        mime="application/json",
+        use_container_width=True,
+        help="Garde ton projet sur ton PC pour le reprendre n'importe quand, même après mise en veille du serveur.",
+    )
+    imported_json = st.file_uploader("⬆️ Reprendre un projet (.json)", type=["json"], key="import_proj_json")
+    if imported_json is not None and st.button("📂 Charger ce fichier projet", use_container_width=True):
+        try:
+            loaded = json.loads(imported_json.getvalue().decode("utf-8"))
+            base = create_empty_project()
+            base.update(loaded)
+            st.session_state.project = base
+            st.success("Projet restauré !")
             st.rerun()
+        except Exception as e:
+            st.error(f"Fichier invalide : {e}")
 
-    col_s1, col_s2 = st.columns(2)
-    if col_s1.button("💾 Sauvegarder", use_container_width=True):
-        saved_name = save_project_to_disk(project)
-        st.success(f"Sauvegardé : {saved_name}")
-
-    if col_s2.button("🆕 Nouveau", use_container_width=True):
+    if st.button("🆕 Nouveau projet vierge", use_container_width=True):
         st.session_state.project = create_empty_project()
         st.rerun()
 
-    if project.get("project_name"):
-        st.caption(f"Projet actif : `{project['project_name']}`")
-
 
 # ==============================================================================
-# CORPS PRINCIPAL : 6 ONGLETS CONTINUS
+# CORPS PRINCIPAL : 4 ONGLETS ULTRA-FLUIDES (AI-FIRST)
 # ==============================================================================
 
-tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs(
+tab1, tab2, tab3, tab4 = st.tabs(
     [
-        "1. Brief & Matrice",
-        "2. Audit Images Client",
-        "3. Scripts & Pont LMArena",
-        "4. Audio MP3 → Images 9:16",
-        "5. Vidéo Flow/Vids & Ad Copy",
-        "6. Checklist, Mémoire & Export",
+        "1. 🧠 Cerveau Express (Vrac + Photos)",
+        "2. 🎙️ Studio Spot (Script & Pack Sonore)",
+        "3. 🎧 Audio MP3 → Images 9:16 → Vidéo & Ad Copy",
+        "4. ✅ Checklist, Comparateur & Export",
     ]
 )
 
 # ------------------------------------------------------------------------------
-# ONGLET 1 : BRIEF & MATRICE MULTI-ANGLES
+# ONGLET 1 : CERVEAU EXPRESS (1 BLOC BRUT + PHOTOS -> TOUT EST STRUCTURÉ PAR L'IA)
 # ------------------------------------------------------------------------------
 with tab1:
-    st.header("1. Brief Client & Matrice Campagne (Andromeda 2.0)")
+    st.header("1. Dépose tes infos en vrac + photos — l'IA structure et améliore tout")
     st.caption(
-        "Remplis la fiche une seule fois : toutes les étapes suivantes (Audit Images, Scripts, Audio, Prompts Vidéo et Ad Copy) la garderont en mémoire."
+        "Plus besoin de remplir 15 cases : colle un message WhatsApp du client, une idée brute ou 3 lignes sur le produit, glisse les photos du client, et laisse le Directeur Créatif IA analyser, améliorer ta pensée et préparer les 5 à 6 spots."
     )
 
-    b = project["brief"]
-    c1, c2 = st.columns(2)
-    with c1:
-        b["marque"] = st.text_input("Nom de la marque / entreprise *", value=b["marque"], placeholder="Ex. Maison Éclat / Le Panier de PiJé")
-        b["secteur"] = st.text_input("Secteur d'activité *", value=b["secteur"], placeholder="Ex. Cosmétique naturelle, Mode, Restaurant, Agence...")
-        b["produit"] = st.text_area("Produit ou service principal *", value=b["produit"], height=90, placeholder="Décris concrètement le produit, ses bénéfices et sa particularité.")
-        b["cible"] = st.text_input("Cible précise *", value=b["cible"], placeholder="Ex. Femmes actives 25–45 ans, entrepreneurs, parents...")
-        b["localisation"] = st.text_input("Ville / Pays (projection locale réaliste)", value=b["localisation"])
+    project["raw_input"] = st.text_area(
+        "Tes informations brutes (en vrac : produit, idée, message du client, prix, ville, WhatsApp, objectif...)",
+        value=project.get("raw_input", ""),
+        height=170,
+        placeholder=(
+            "Exemple : Un client à Yaoundé vend un savon naturel au curcuma et miel à 5 000 FCFA pour femmes ayant taches et teint terne. "
+            "Il veut recevoir des commandes sur WhatsApp (+237 ...). Je veux des pubs très crédibles, pas clichés, qui montrent vraiment le produit."
+        ),
+    )
 
-    with c2:
-        b["probleme"] = st.text_area("Problème / friction principale résolue *", value=b["probleme"], height=90, placeholder="Ex. Peau terne, manque de clients, livraisons lentes...")
-        b["offre_prix"] = st.text_input("Offre / Prix d'accroche (optionnel)", value=b["offre_prix"], placeholder="Ex. 15 000 FCFA — livraison incluse")
-        b["cta"] = st.text_input("Action exacte demandée (CTA) *", value=b["cta"])
-        b["coordonnees"] = st.text_input("Coordonnées End-Card (WhatsApp, réseaux, email, slogan)", value=b["coordonnees"], placeholder="Ex. WhatsApp +237 ... | @marque | Slogan")
-        b["couleurs_matieres"] = st.text_input(
-            "Couleurs & matières de marque (EN MOTS, jamais de codes #hex)",
-            value=b["couleurs_matieres"],
-            placeholder="Ex. travertin crème, noir charbon mat, ambre doré",
+    c_opt1, c_opt2 = st.columns([2, 1])
+    with c_opt1:
+        uploaded_imgs = st.file_uploader(
+            "Lot de photos brutes du client (optionnel mais recommandé — produits, boutique, logo...)",
+            type=["png", "jpg", "jpeg", "webp"],
+            accept_multiple_files=True,
+            key="v2_images_uploader",
         )
-
-    b["nb_spots"] = st.radio(
-        "Nombre de spots distincts à préparer pour cette campagne",
-        options=[5, 6],
-        index=0 if b.get("nb_spots", 5) == 5 else 1,
-        horizontal=True,
-        help="5 angles classiques + Spot 6 optionnel dédié à l'Offre Directe / Prix (BOFU).",
-    )
-
-    st.subheader("Matrice de Variation Anti-Répétition (1 Spot = 1 Univers distinct)")
-    for item in DEFAULT_ANGLES[: b["nb_spots"]]:
-        s = project["spots"][item["id"]]
-        with st.expander(f"{s['code']} — {s['angle']} ({s['funnel']})", expanded=False):
-            col_a, col_b = st.columns(2)
-            with col_a:
-                s["angle"] = st.text_input("Angle marketing", value=s["angle"], key=f"ang_{item['id']}")
-                idx_style = STYLES_VISUELS.index(s["style"]) if s["style"] in STYLES_VISUELS else 0
-                s["style"] = st.selectbox("Style visuel (Matrice ORBINOV)", STYLES_VISUELS, index=idx_style, key=f"sty_{item['id']}")
-                s["voix"] = st.text_input("Profil de voix recommandé", value=s["voix"], key=f"vx_{item['id']}")
-            with col_b:
-                idx_ec = END_CARDS.index(s["end_card"]) if s["end_card"] in END_CARDS else 0
-                s["end_card"] = st.selectbox("Style d'End-Card", END_CARDS, index=idx_ec, key=f"ec_{item['id']}")
-                s["motion"] = st.checkbox("Activer Motion Design & Pictogrammes", value=bool(s["motion"]), key=f"mot_{item['id']}")
-                s["afficher_prix"] = st.checkbox("Afficher le prix / offre directe sur ce spot", value=bool(s["afficher_prix"]), key=f"prx_{item['id']}")
-
-
-# ------------------------------------------------------------------------------
-# ONGLET 2 : AUDIT DU LOT D'IMAGES CLIENT
-# ------------------------------------------------------------------------------
-with tab2:
-    st.header("2. Audit & Sublimation du Lot d'Images Client")
-    st.caption(
-        "Importe les photos brutes du client (produits, boutique, logo, packaging). L'IA les inspecte visuellement pour déterminer ce qui est réutilisable tel quel, à sublimer (avec prompt prêt à l'emploi) ou à écarter."
-    )
-
-    uploaded_imgs = st.file_uploader(
-        "Importer un lot d'images client (PNG, JPG, WEBP)",
-        type=["png", "jpg", "jpeg", "webp"],
-        accept_multiple_files=True,
-        key="client_images_uploader",
-    )
+    with c_opt2:
+        nb_spots = st.radio(
+            "Nombre d'angles / spots à proposer",
+            options=[5, 6],
+            index=0 if project["brief"].get("nb_spots", 5) == 5 else 1,
+            horizontal=True,
+        )
+        project["brief"]["nb_spots"] = nb_spots
 
     if uploaded_imgs:
-        cols = st.columns(min(4, len(uploaded_imgs)))
+        cols = st.columns(min(5, len(uploaded_imgs)))
         for idx, img_file in enumerate(uploaded_imgs):
             with cols[idx % len(cols)]:
-                st.image(img_file, caption=f"CLIENT_IMG_{idx+1:02d} ({img_file.name})", use_container_width=True)
+                st.image(img_file, caption=f"CLIENT_IMG_{idx+1:02d}", use_container_width=True)
 
-    if st.button("🔎 Analyser tout le lot d'images client", type="primary", use_container_width=True):
+    if st.button("🚀 Analyser, Améliorer & Générer toute la Stratégie (5–6 Spots)", type="primary", use_container_width=True):
         if not active_profile:
-            st.error("Configure et sélectionne un profil API dans la barre latérale.")
-        elif not uploaded_imgs:
-            st.warning("Importe au moins une image du client avant de lancer l'audit.")
+            st.error("Ajoute et sélectionne d'abord ta clé Google AI Studio dans la barre latérale.")
+        elif not project["raw_input"].strip() and not uploaded_imgs:
+            st.warning("Écris au moins quelques lignes d'infos brutes ou importe des photos du client.")
         else:
             img_payload = []
             names_list = []
-            for idx, f in enumerate(uploaded_imgs):
-                tag = f"CLIENT_IMG_{idx+1:02d}_{f.name}"
-                names_list.append(tag)
-                img_payload.append((tag, f.getvalue(), guess_mime_type(f.name, "image/jpeg")))
+            if uploaded_imgs:
+                for idx, f in enumerate(uploaded_imgs):
+                    tag = f"CLIENT_IMG_{idx+1:02d}_{f.name}"
+                    names_list.append(tag)
+                    img_payload.append((tag, f.getvalue(), guess_mime_type(f.name, "image/jpeg")))
 
-            audit_prompt = f"""Analyse visuellement chacune des {len(img_payload)} images fournies par le client en fonction du brief ci-dessous.
+            styles_list_str = "\n".join(f"- {s}" for s in STYLES_VISUELS)
+            endcards_list_str = "\n".join(f"- {e}" for e in END_CARDS)
 
-BRIEF CLIENT :
-{build_brief_summary(project)}
+            master_prompt = f"""Analyse les informations brutes ci-dessous (et les photos client jointes s'il y en a).
+Ne te contente pas de recopier : AMÉLIORE LA PENSÉE du client en vrai Directeur Créatif Meta Ads (Andromeda 2.0 + Junior MonKoun + Méthode ORBINOV) pour maximiser les ventes.
 
-MISSION :
-1. Dresse d'abord un TABLEAU RÉCAPITULATIF avec : ID Image | Ce qu'on voit | Statut (UTILISABLE TEL QUEL / À SUBLIMER / À ÉCARTER) | Usage recommandé dans la campagne (ex. Spot 1, Spot 2, Produit principal, End-Card...).
-2. Pour CHAQUE image classée « À SUBLIMER », rédige un PROMPT DE RETOUCHE / SUBLIMATION complet en anglais (format 9:16, optique Sony FX3, récupération des vraies couleurs/balance des blancs, fond adapté au secteur, zéro code hexadécimal, respect STRICT de la vraie marque, de l'étiquette et du produit sans inventer d'accessoires).
-3. Pour chaque image « À ÉCARTER », explique brièvement la raison concrète (flou, mauvaise lumière, hors sujet...).
-4. Termine par une synthèse courte : « Ce que le produit/marque dégage visuellement » afin que les scripts et prompts vidéo restent 100 % fidèles à la réalité du client."""
+DONNÉES BRUTES FOURNIES :
+{project['raw_input'] or '[Voir uniquement les photos client jointes]'}
+
+NOMBRE DE SPOTS À CONCEVOIR : {nb_spots}
+
+STYLES VISUELS AUTORISÉS (choisis un style DIFFÉRENT et parfaitement adapté au secteur pour chaque spot) :
+{styles_list_str}
+
+END-CARDS AUTORISÉES :
+{endcards_list_str}
+
+RETOURNE UNIQUEMENT UN OBJET JSON VALIDE avec EXACTEMENT cette structure :
+{{
+  "diagnostic_strategique": "3 à 5 points concrets d'expert : ce qu'il faut améliorer dans l'offre/l'angle, le vrai levier psychologique qui fera vendre ce produit, et ce qu'il faut absolument éviter.",
+  "brief": {{
+    "marque": "Nom de la marque (ou proposition pro si absent)",
+    "secteur": "Secteur précis",
+    "produit": "Description claire, concrète et vendeuse du produit/service",
+    "cible": "Cible précise et rentable",
+    "localisation": "Ville / Pays déduit ou Afrique francophone",
+    "probleme": "La vraie douleur émotionnelle et pratique résolue",
+    "offre_prix": "Offre / prix détecté (ou suggestion de mise en valeur)",
+    "cta": "Appel à l'action simple et direct",
+    "coordonnees": "WhatsApp / réseaux / email détectés (ou [À compléter] si absent)",
+    "couleurs_matieres": "Palette de couleurs et matières en mots naturels (ZÉRO code #hex)"
+  }},
+  "audit_images": "Si des images ont été fournies : tableau Markdown (ID | Ce qu'on voit | Statut: UTILISABLE TEL QUEL / À SUBLIMER / À ÉCARTER | Usage recommandé) suivi des PROMPTS DE SUBLIMATION en anglais (9:16, Sony FX3, respect strict du produit réel) pour chaque image À SUBLIMER. Si aucune image fournie : indiquer quelles photos précises demander au client.",
+  "spots": [
+    {{
+      "id": "spot_1",
+      "angle": "Nom précis de l'angle marketing (ex. Problème / Choc Stop-Scroll)",
+      "funnel": "TOFU (Découverte) / MOFU (Considération) / BOFU (Conversion)",
+      "persona_specifique": "Sous-persona & moment de vie précis (DIFFÉRENT des autres spots)",
+      "decor_specifique": "Décor principal & visage/profil concret (DIFFÉRENT des autres spots)",
+      "style": "Un des 6 Styles Visuels autorisés",
+      "voix": "Masculine ou Féminine + tonalité précise (alterner H/F entre les spots)",
+      "motion": true,
+      "end_card": "Une des End-Cards autorisées",
+      "afficher_prix": false,
+      "pourquoi_ca_vend": "1 phrase expliquant pourquoi cet angle capte une poche d'audience différente sur Andromeda 2.0",
+      "script_brut": "Script complet prêt à l'emploi de 55 à 75 mots (25-30 s), structure 4 temps, Hook choc dès 0:00, langage humain naturel, zéro cliché interdit, CTA exact à la fin."
+    }}
+  ]
+}}
+IMPORTANT : Génère exactement {nb_spots} objets dans "spots" avec les id "spot_1" à "spot_{nb_spots}" (le dernier spot peut afficher le prix/offre directe si pertinent)."""
 
             try:
-                with st.spinner("Audit visuel multimodal en cours..."):
-                    result, elapsed = call_ai(
+                with st.spinner("Le Directeur Créatif IA analyse tes infos brutes, audite les photos et conçoit les spots..."):
+                    raw_res, elapsed = call_ai(
                         active_profile,
                         selected_model,
                         project["system_memory"],
-                        audit_prompt,
-                        images=img_payload,
-                        temperature=0.4,
+                        master_prompt,
+                        images=img_payload or None,
+                        temperature=0.7,
+                        expect_json=(active_profile["provider"] == "Google AI Studio (Gemini)"),
                     )
-                project["images_audit"] = result
-                project["images_list"] = names_list
-                log_benchmark(project, "Audit Lot Images Client", active_profile["name"], selected_model, elapsed)
-                save_project_to_disk(project)
-                st.success(f"Audit terminé en {elapsed} s ({active_profile['name']} • {selected_model}).")
-            except Exception as e:
-                st.error(f"Erreur lors de l'audit : {e}")
+                parsed = extract_json_object(raw_res)
+                if not parsed:
+                    st.warning("L'IA a répondu en texte libre (JSON non strict). Voici la réponse brute :")
+                    st.markdown(raw_res)
+                else:
+                    project["ai_diagnosis"] = parsed.get("diagnostic_strategique", "")
+                    if isinstance(parsed.get("brief"), dict):
+                        for k, v in parsed["brief"].items():
+                            if k in project["brief"] and v is not None:
+                                project["brief"][k] = str(v)
+                    project["images_audit"] = parsed.get("audit_images", "")
+                    if names_list:
+                        project["images_list"] = names_list
 
-    project["images_audit"] = st.text_area(
-        "Résultat de l'audit (sauvegardé et réutilisé automatiquement aux étapes suivantes)",
-        value=project.get("images_audit", ""),
-        height=380,
-    )
+                    for idx, sp in enumerate(parsed.get("spots", [])[:6]):
+                        sid = f"spot_{idx+1}"
+                        if sid in project["spots"]:
+                            target = project["spots"][sid]
+                            for fld in [
+                                "angle", "funnel", "persona_specifique", "decor_specifique",
+                                "style", "voix", "end_card", "pourquoi_ca_vend", "script_brut"
+                            ]:
+                                if sp.get(fld):
+                                    target[fld] = str(sp[fld])
+                            if "motion" in sp:
+                                target["motion"] = bool(sp["motion"])
+                            if "afficher_prix" in sp:
+                                target["afficher_prix"] = bool(sp["afficher_prix"])
 
-
-# ------------------------------------------------------------------------------
-# ONGLET 3 : SCRIPTS MULTI-ANGLES, PONT LMARENA & PACK AUDIO (SUNO / FLOW)
-# ------------------------------------------------------------------------------
-with tab3:
-    st.header("3. Génération des Scripts Multi-Angles, Pont LMArena & Pack Sonore")
-
-    col_gen1, col_gen2 = st.columns(2)
-    with col_gen1:
-        if st.button("📋 Préparer le Méga-Prompt pour LMArena (Modèle Max)", use_container_width=True):
-            project["mega_prompt_lmarena"] = build_lmarena_mega_prompt(project)
-            save_project_to_disk(project)
-
-    with col_gen2:
-        if st.button("⚡ Générer directement les 5–6 scripts dans l'appli", type="primary", use_container_width=True):
-            if not active_profile:
-                st.error("Configure un compte API dans la barre latérale.")
-            else:
-                mega = build_lmarena_mega_prompt(project)
-                project["mega_prompt_lmarena"] = mega
-                try:
-                    with st.spinner("Génération de la stratégie et des scripts multi-angles..."):
-                        res, elapsed = call_ai(
-                            active_profile,
-                            selected_model,
-                            project["system_memory"],
-                            mega,
-                            temperature=0.8,
-                        )
-                    st.session_state["last_all_scripts"] = res
-                    log_benchmark(project, "Génération 5-6 Scripts", active_profile["name"], selected_model, elapsed)
-                    save_project_to_disk(project)
-                    st.success(f"Scripts générés en {elapsed} s ({active_profile['name']} • {selected_model}).")
-                except Exception as e:
-                    st.error(f"Erreur : {e}")
-
-    if project.get("mega_prompt_lmarena"):
-        with st.expander("📋 Méga-Prompt #1 enrichi (prêt à copier-coller dans LMArena Max)", expanded=True):
-            st.code(project["mega_prompt_lmarena"], language="markdown")
-
-    if st.session_state.get("last_all_scripts"):
-        with st.expander("📝 Proposition complète générée par l'IA (copie chaque script dans son Spot ci-dessous)", expanded=True):
-            st.markdown(st.session_state["last_all_scripts"])
-
-    st.divider()
-    st.subheader("Verrouiller un Spot, polir la diction & préparer l'habillage sonore")
-
-    nb = project["brief"].get("nb_spots", 5)
-    spot_labels = {item["id"]: f"{project['spots'][item['id']]['code']} — {project['spots'][item['id']]['angle']}" for item in DEFAULT_ANGLES[:nb]}
-    chosen_spot_id = st.selectbox(
-        "Sélectionne le Spot sur lequel travailler",
-        options=list(spot_labels.keys()),
-        format_func=lambda k: spot_labels[k],
-        key="tab3_spot_selector",
-    )
-    spot = project["spots"][chosen_spot_id]
-
-    c_meta1, c_meta2 = st.columns(2)
-    spot["persona_specifique"] = c_meta1.text_input(
-        "Sous-persona / moment de vie de ce spot (Andromeda 2.0)",
-        value=spot.get("persona_specifique", ""),
-        placeholder="Ex. Mère active pressée le matin avant le travail",
-        key=f"pers_{chosen_spot_id}",
-    )
-    spot["decor_specifique"] = c_meta2.text_input(
-        "Décor / univers visuel principal de ce spot",
-        value=spot.get("decor_specifique", ""),
-        placeholder="Ex. Salle de bain lumineuse en travertin crème, lumière matinale",
-        key=f"dec_{chosen_spot_id}",
-    )
-
-    spot["script_brut"] = st.text_area(
-        f"Script validé pour {spot['code']} (colle ici ton script final issu de LMArena ou généré ci-dessus)",
-        value=spot.get("script_brut", ""),
-        height=150,
-        key=f"sbrut_{chosen_spot_id}",
-    )
-
-    b1, b2, b3 = st.columns(3)
-    if b1.button("🎙️ Polir Diction & Phonétique (#2)", use_container_width=True):
-        if not active_profile or not spot["script_brut"].strip():
-            st.warning("Vérifie ton profil API et colle d'abord le script brut.")
-        else:
-            p2 = f"""Voici le script publicitaire choisi pour la marque {project['brief'].get('marque') or '[MARQUE]'} ({spot['code']} — {spot['angle']}) :
-
-{spot['script_brut']}
-
-Améliore ce script pour une voix off publicitaire ultra-persuasive de 25 à 30 secondes :
-1. Coupe tout mot inutile pour garder un rythme nerveux et naturel.
-2. Place des micro-pauses stratégiques avec "..." ou "—" juste avant les mots psychologiques clés (le chiffre, le problème, le bénéfice, le nom de marque, le CTA).
-3. Écris phonétiquement les noms de marque, villes ou plateformes risquant d'être mal prononcés (ex. "Wat-Sap" pour "WhatsApp").
-4. Donne UNIQUEMENT la version finale propre prête à être lue dans ElevenLabs ou Google AI Studio TTS."""
-            try:
-                with st.spinner("Polissage acoustique en cours..."):
-                    res, elapsed = call_ai(active_profile, selected_model, project["system_memory"], p2, temperature=0.4)
-                spot["script_poli"] = res
-                log_benchmark(project, f"Polissage #2 ({spot['code']})", active_profile["name"], selected_model, elapsed)
-                save_project_to_disk(project)
-                st.success(f"Script poli en {elapsed} s.")
+                    project["mega_prompt_lmarena"] = build_lmarena_prompt(project)
+                    log_benchmark(project, "Cerveau Express (Brief+Photos+Spots)", active_profile["name"], selected_model, elapsed)
+                    st.success(f"Stratégie complète + {nb_spots} spots prêts en {elapsed} s ({active_profile['name']} • {selected_model}) !")
+                    st.rerun()
             except Exception as e:
                 st.error(f"Erreur : {e}")
 
-    if b2.button("🎵 Générer Pack Suno Pro (#3A)", use_container_width=True):
-        script_src = spot["script_poli"].strip() or spot["script_brut"].strip()
-        if not active_profile or not script_src:
-            st.warning("Vérifie ton profil API et renseigne d'abord un script.")
-        else:
-            p3a = f"""Transforme le script final ci-dessous en un Pack Suno Pro complet prêt à copier-coller (3 blocs distincts : LYRICS, STYLE, EXCLUDE STYLES) pour accompagner une voix off importée en Audio Ingredient :
+    # Affichage des résultats proposés par l'IA (l'utilisateur choisit / ajuste au lieu de tout taper)
+    if project.get("ai_diagnosis"):
+        st.subheader("💡 Diagnostic & Améliorations proposées par l'IA")
+        st.info(project["ai_diagnosis"])
 
-SCRIPT FINAL :
-{script_src}
+    if project.get("images_audit"):
+        with st.expander("🖼️ Audit du Lot d'Images Client & Prompts de Sublimation", expanded=True):
+            project["images_audit"] = st.text_area("Audit visuel (éditable)", value=project["images_audit"], height=260)
+
+    if any(project["spots"][f"spot_{i}"].get("script_brut") for i in range(1, nb_spots + 1)):
+        st.subheader(f"🎯 Propositions de {nb_spots} Angles Distincts (Andromeda 2.0)")
+        for i in range(1, nb_spots + 1):
+            s = project["spots"][f"spot_{i}"]
+            with st.expander(f"**{s['code']} — {s['angle']}** ({s['funnel']}) • {s['style']}", expanded=(i == 1)):
+                st.markdown(
+                    f"**Persona / Moment de vie :** {s.get('persona_specifique') or '—'}  \n"
+                    f"**Décor & Visage :** {s.get('decor_specifique') or '—'}  \n"
+                    f"**Voix :** {s.get('voix')} | **End-Card :** {s.get('end_card')}  \n"
+                    f"**Pourquoi ça vend :** _{s.get('pourquoi_ca_vend') or '—'}_"
+                )
+                st.text_area("Script proposé (modifiable directement)", value=s.get("script_brut", ""), height=120, key=f"t1_sc_{i}", on_change=None)
+
+    with st.expander("🛠️ Voir / Ajuster le Brief structuré (rempli automatiquement par l'IA)", expanded=False):
+        b = project["brief"]
+        col1, col2 = st.columns(2)
+        with col1:
+            b["marque"] = st.text_input("Marque", value=b["marque"])
+            b["secteur"] = st.text_input("Secteur", value=b["secteur"])
+            b["produit"] = st.text_area("Produit / Service", value=b["produit"], height=75)
+            b["cible"] = st.text_input("Cible", value=b["cible"])
+            b["localisation"] = st.text_input("Localisation", value=b["localisation"])
+        with col2:
+            b["probleme"] = st.text_area("Problème résolu", value=b["probleme"], height=75)
+            b["offre_prix"] = st.text_input("Offre / Prix", value=b["offre_prix"])
+            b["cta"] = st.text_input("CTA", value=b["cta"])
+            b["coordonnees"] = st.text_input("Coordonnées End-Card", value=b["coordonnees"])
+            b["couleurs_matieres"] = st.text_input("Couleurs & matières (sans #hex)", value=b["couleurs_matieres"])
+
+    with st.expander("📋 Pont LMArena (Optionnel : copier le Méga-Prompt enrichi pour LMArena Max)", expanded=False):
+        if st.button("Actualiser le Méga-Prompt LMArena"):
+            project["mega_prompt_lmarena"] = build_lmarena_prompt(project)
+        st.code(project.get("mega_prompt_lmarena") or build_lmarena_prompt(project), language="markdown")
+
+
+# ------------------------------------------------------------------------------
+# ONGLET 2 : STUDIO SPOT (CHOISIR UN SPOT -> 1 CLIC POLISSAGE + PACK SUNO + FLOW MUSIC)
+# ------------------------------------------------------------------------------
+with tab2:
+    st.header("2. Production Audio d'un Spot (Diction + Suno Pro + Flow Music en 1 clic)")
+    nb = project["brief"].get("nb_spots", 5)
+    spot_ids = [f"spot_{i}" for i in range(1, nb + 1)]
+    chosen_id = st.selectbox(
+        "Choisis le Spot à produire",
+        options=spot_ids,
+        format_func=lambda k: f"{project['spots'][k]['code']} — {project['spots'][k]['angle']} ({project['spots'][k]['funnel']})",
+        key="v2_tab2_spot",
+    )
+    sp = project["spots"][chosen_id]
+
+    st.caption(f"Style : **{sp['style']}** • Voix : **{sp['voix']}** • Persona : **{sp.get('persona_specifique') or 'À définir'}**")
+
+    sp["script_brut"] = st.text_area(
+        f"Script de {sp['code']} (pré-rempli par l'IA, ou colle ici une version améliorée sur LMArena Max)",
+        value=sp.get("script_brut", ""),
+        height=140,
+        key=f"v2_sb_{chosen_id}",
+    )
+
+    if st.button("⚡ Tout préparer pour l'Audio en 1 clic (Diction #2 + Pack Suno Pro #3A + Flow Music #3B)", type="primary", use_container_width=True):
+        if not active_profile or not sp["script_brut"].strip():
+            st.warning("Vérifie ta clé API dans la barre latérale et assure-toi qu'un script est présent.")
+        else:
+            combo_prompt = f"""À partir du script publicitaire ci-dessous pour la marque {project['brief'].get('marque') or '[MARQUE]'} ({sp['code']} — {sp['angle']}), prépare en une seule fois les 3 livrables audio prêts à copier-coller.
+
+SCRIPT SOURCE :
+{sp['script_brut']}
 
 SECTEUR : {project['brief'].get('secteur') or 'Commercial'}
-VOIX : {spot['voix']}
-STYLE SPOT : {spot['style']}
+VOIX : {sp['voix']}
+STYLE : {sp['style']}
 
-Règles strictes :
-1. BLOC LYRICS : Découpe en 4 sections balisées en anglais :
-   [Intro - Spoken Word, crisp driving tactile pulse, razor-sharp diction, voice strictly upfront]
-   [Part 1 - Spoken Word, sharp micro-pause then energetic warm lift, psychological emphasis]
-   [Part 2 - Spoken Word, confident driving string lift, crystal-clear authoritative articulation]
-   [Outro - Spoken Word, clean focused drop for total vocal clarity, crisp final chord resolve]
-   suivi de [Clean fade] et [End]. Conserve exactement les micro-pauses ("..." et "—") et l'écriture phonétique.
-2. BLOC STYLE (en anglais) : Underscore cinématique publicitaire moderne et dynamique (110–118 BPM, jamais lent), cordes graves rythmiques, sub-bass propre sans aigus agressifs, touches de Fender Rhodes chaleureux, pulse tactile vif, montée inspirante et résolution nette — strictement bas sous la voix sèche et au premier plan, adapté au secteur.
-3. BLOC EXCLUDE STYLES (en anglais) : slow, slow tempo, sleepy, sluggish, ballad, ambient drone, singing, sung vocals, chorus, choir, rap, auto-tune, robotic voice, loud music, overpowering instrumental, heavy drums, whoosh, swoosh, pop, heavy reverb, slurred speech, mumbled words, swallowed syllables, rushed diction, monotone."""
+RETOURNE UNIQUEMENT UN JSON VALIDE avec ces 3 clés :
+{{
+  "script_poli": "Version finale polie pour voix off (25-30 s, zéro mot inutile, micro-pauses '...' et '—' avant les mots psychologiques clés, écriture phonétique si besoin ex. 'Wat-Sap').",
+  "pack_suno": "Pack Suno Pro complet avec les 3 blocs clairement séparés :\\n1. LYRICS (4 sections balisées en anglais : [Intro - Spoken Word, crisp driving tactile pulse, razor-sharp diction, voice strictly upfront], [Part 1 - Spoken Word, sharp micro-pause then energetic warm lift, psychological emphasis], [Part 2 - Spoken Word, confident driving string lift, crystal-clear authoritative articulation], [Outro - Spoken Word, clean focused drop for total vocal clarity, crisp final chord resolve], [Clean fade], [End] en gardant exactement le script poli)\\n2. STYLE (en anglais, 110-118 BPM dynamique adapté au secteur, jamais lent, voix au premier plan)\\n3. EXCLUDE STYLES (en anglais : slow, slow tempo, sleepy, sluggish, ballad, ambient drone, singing, sung vocals, chorus, choir, rap, auto-tune, robotic voice, loud music, overpowering instrumental, heavy drums, whoosh, swoosh, pop, heavy reverb, slurred speech, mumbled words, swallowed syllables, rushed diction, monotone).",
+  "pack_flow_music": "Prompt en anglais pour Google Flow Music (strictement instrumental, 115 BPM dynamique adapté au secteur, zéro voix, zéro whoosh, résolution propre sur les 5 dernières secondes)."
+}}"""
             try:
-                with st.spinner("Génération du Pack Suno Pro..."):
-                    res, elapsed = call_ai(active_profile, selected_model, project["system_memory"], p3a, temperature=0.5)
-                spot["pack_suno"] = res
-                log_benchmark(project, f"Pack Suno #3A ({spot['code']})", active_profile["name"], selected_model, elapsed)
-                save_project_to_disk(project)
-                st.success(f"Pack Suno généré en {elapsed} s.")
+                with st.spinner("Polissage vocal + génération Pack Suno Pro & Flow Music..."):
+                    raw_res, elapsed = call_ai(
+                        active_profile,
+                        selected_model,
+                        project["system_memory"],
+                        combo_prompt,
+                        temperature=0.5,
+                        expect_json=(active_profile["provider"] == "Google AI Studio (Gemini)"),
+                    )
+                parsed = extract_json_object(raw_res)
+                if parsed:
+                    sp["script_poli"] = parsed.get("script_poli", "")
+                    sp["pack_suno"] = parsed.get("pack_suno", "")
+                    sp["pack_flow_music"] = parsed.get("pack_flow_music", "")
+                else:
+                    sp["pack_suno"] = raw_res
+                log_benchmark(project, f"Pack Audio complet ({sp['code']})", active_profile["name"], selected_model, elapsed)
+                st.success(f"Pack audio complet généré en {elapsed} s !")
+                st.rerun()
             except Exception as e:
                 st.error(f"Erreur : {e}")
 
-    if b3.button("🎹 Générer Flow Music (#3B)", use_container_width=True):
-        secteur = project["brief"].get("secteur") or "modern commercial brand"
-        spot["pack_flow_music"] = (
-            f"Modern dynamic progressive cinematic commercial underscore tailored for {secteur}, "
-            "strictly instrumental with zero vocals, energetic 115 BPM forward-moving pulse; "
-            "tight rhythmic low strings, warm rounded sub-bass without harsh highs, modern Fender Rhodes motif, "
-            "crisp light tactile pulse; builds lively inspiring momentum in the middle and pulls back cleanly "
-            "in the final 5 seconds to a warm resolving chord; sleek creative-agency commercial polish, clean studio master. "
-            "Strictly no singing, no vocals, no heavy aggressive drums, no loud whooshes, no slow ambient drone."
-        )
-        save_project_to_disk(project)
+    if sp.get("script_poli"):
+        st.subheader("🎙️ Script Poli (à copier dans ElevenLabs / Google AI Studio TTS)")
+        st.code(sp["script_poli"], language="text")
 
-    if spot.get("script_poli"):
-        spot["script_poli"] = st.text_area("Script poli prêt pour ElevenLabs / Google AI Studio TTS", value=spot["script_poli"], height=130, key=f"spoli_{chosen_spot_id}")
-
-    with st.expander("⚙️ Aide-mémoire réglages voix & Suno Pro", expanded=False):
-        st.markdown(
-            "- **ElevenLabs** : Stability `45–50 %` | Speed `1.08–1.12`.\n"
-            "- **Google AI Studio TTS (Gratuit)** : voix `Charon` (baryton) avec consigne micro proche, sec, appui subtil après chaque micro-pause.\n"
-            "- **Suno Pro (Audio Ingredient)** : tailler les silences avant import | Audio Influence `75–85 %` | Weirdness `15–20 %`."
-        )
-
-    if spot.get("pack_suno"):
-        st.text_area("Pack Suno Pro (#3A)", value=spot["pack_suno"], height=220, key=f"psuno_{chosen_spot_id}")
-    if spot.get("pack_flow_music"):
-        st.code(spot["pack_flow_music"], language="text")
+    c_aud1, c_aud2 = st.columns(2)
+    with c_aud1:
+        if sp.get("pack_suno"):
+            st.subheader("🎵 Option A — Pack Suno Pro (Audio Ingredient)")
+            st.text_area("Suno Pro (Lyrics + Style + Exclude)", value=sp["pack_suno"], height=260, key=f"v2_suno_{chosen_id}")
+    with c_aud2:
+        if sp.get("pack_flow_music"):
+            st.subheader("🎹 Option B — Google Flow Music (Gratuit)")
+            st.code(sp["pack_flow_music"], language="text")
+        with st.expander("⚙️ Rappel des réglages verrouillés", expanded=True):
+            st.markdown(
+                "- **ElevenLabs** : Stability `45–50 %` | Speed `1.08–1.12`\n"
+                "- **Google AI Studio TTS** : Voix `Charon` (micro proche, sec)\n"
+                "- **Suno Pro** : Audio Influence `75–85 %` | Weirdness `15–20 %`"
+            )
 
 
 # ------------------------------------------------------------------------------
-# ONGLET 4 : IMPORT AUDIO MP3 & PROMPTS IMAGES INGRÉDIENTS 9:16
+# ONGLET 3 : AUDIO MP3 -> IMAGES 9:16 -> VIDÉO FLOW / VIDS + AD COPY
 # ------------------------------------------------------------------------------
-with tab4:
-    st.header("4. Import Audio MP3 Final → Timecodes & Prompts Images Ingrédients (9:16)")
-    st.caption(
-        "Dépose l'audio final (ElevenLabs / AI Studio / Suno). Gemini l'écoute directement avec tout le brief client, l'audit des vraies photos et les autres spots en mémoire."
-    )
-
+with tab3:
+    st.header("3. Audio MP3 Final → Prompts Images 9:16 → Prompts Vidéo & Textes Pub")
     nb = project["brief"].get("nb_spots", 5)
-    spot_labels_4 = {item["id"]: f"{project['spots'][item['id']]['code']} — {project['spots'][item['id']]['angle']}" for item in DEFAULT_ANGLES[:nb]}
-    spot_id_4 = st.selectbox(
+    spot_ids_3 = [f"spot_{i}" for i in range(1, nb + 1)]
+    sid3 = st.selectbox(
         "Spot concerné",
-        options=list(spot_labels_4.keys()),
-        format_func=lambda k: spot_labels_4[k],
-        key="tab4_spot_selector",
+        options=spot_ids_3,
+        format_func=lambda k: f"{project['spots'][k]['code']} — {project['spots'][k]['angle']}",
+        key="v2_tab3_spot",
     )
-    spot4 = project["spots"][spot_id_4]
+    sp3 = project["spots"][sid3]
 
     audio_file = st.file_uploader(
-        f"Importer l'audio final de {spot4['code']} (MP3, WAV, M4A)",
+        f"Glisse le MP3 / WAV final de {sp3['code']} (ElevenLabs, AI Studio ou Suno)",
         type=["mp3", "wav", "m4a", "ogg"],
-        key=f"audio_up_{spot_id_4}",
+        key=f"v2_aud_{sid3}",
     )
 
     audio_bytes: Optional[bytes] = None
     if audio_file is not None:
         audio_bytes = audio_file.getvalue()
         st.audio(audio_bytes)
-        dur = get_audio_duration_seconds(audio_bytes, audio_file.name)
-        spot4["audio_nom"] = audio_file.name
+        dur = get_audio_duration_seconds(audio_bytes)
+        sp3["audio_nom"] = audio_file.name
         if dur:
-            spot4["audio_duree_sec"] = dur
-            st.info(f"Durée mesurée automatiquement : **{dur} secondes** (`{audio_file.name}`).")
-        else:
-            st.caption(f"Fichier chargé : `{audio_file.name}` (Gemini mesurera la durée exacte à l'écoute).")
+            sp3["audio_duree_sec"] = dur
+            st.info(f"Durée exacte détectée : **{dur} secondes** (`{audio_file.name}`)")
 
-    extra_img_notes = st.text_input(
-        "Consigne spécifique pour ce spot (optionnel)",
-        placeholder="Ex. Utiliser CLIENT_IMG_02 comme référence produit principale, zéro texte sur les plans humains...",
-        key=f"extra_img_{spot_id_4}",
-    )
-
-    if st.button("🎧 Écouter l'audio & générer les Prompts Images Ingrédients 9:16 (#4)", type="primary", use_container_width=True):
-        if not active_profile:
-            st.error("Configure un compte API Google AI Studio (Gemini) dans la barre latérale.")
-        elif active_profile["provider"] != "Google AI Studio (Gemini)":
-            st.error("Pour écouter directement ton fichier MP3, sélectionne un profil 'Google AI Studio (Gemini)' dans la barre latérale.")
+    if st.button("🎧 Étape A : Écouter l'audio & générer les Prompts Images Ingrédients 9:16 (#4)", type="primary", use_container_width=True):
+        if not active_profile or active_profile["provider"] != "Google AI Studio (Gemini)":
+            st.error("Sélectionne un profil 'Google AI Studio (Gemini)' dans la barre latérale pour l'écoute audio native.")
         elif audio_bytes is None:
-            st.warning("Importe d'abord le fichier audio MP3/WAV de ce spot.")
+            st.warning("Importe d'abord le fichier audio MP3/WAV.")
         else:
-            duree_info = f"Durée mesurée du fichier : {spot4['audio_duree_sec']} secondes." if spot4.get("audio_duree_sec") else "Mesure la durée exacte à l'écoute."
-            p4 = f"""Écoute attentivement l'audio publicitaire joint et mesure sa durée exacte ainsi que les timecodes réels de chaque phrase (indique aussi si un silence résiduel ou son parasite en fin de piste Suno doit être coupé dans CapCut).
-{duree_info}
+            duree_txt = f"Durée mesurée : {sp3['audio_duree_sec']} s." if sp3.get("audio_duree_sec") else "Mesure la durée exacte."
+            p4 = f"""Écoute l'audio publicitaire joint et mesure sa durée exacte + les timecodes réels de chaque phrase (signale aussi tout silence de fin Suno à couper dans CapCut).
+{duree_txt}
 
 BRIEF CLIENT :
 {build_brief_summary(project)}
 
 SPOT EN COURS :
-- Identifiant : {spot4['code']} — {spot4['angle']} ({spot4['funnel']})
-- Style visuel imposé : {spot4['style']}
-- Sous-persona / moment de vie : {spot4.get('persona_specifique') or 'Définir un profil clair et distinct'}
-- Décor principal prévu : {spot4.get('decor_specifique') or 'Définir un décor authentique propre au secteur'}
-- Style d'End-Card : {spot4['end_card']}
-- Afficher prix / offre directe : {'OUI' if spot4.get('afficher_prix') else 'NON'}
-- Script verrouillé :
-{spot4.get('script_poli') or spot4.get('script_brut') or '[Écouter directement l’audio]'}
+- {sp3['code']} — {sp3['angle']} ({sp3['funnel']})
+- Style visuel : {sp3['style']}
+- Persona : {sp3.get('persona_specifique') or 'Défini dans le brief'}
+- Décor : {sp3.get('decor_specifique') or 'Propre au secteur'}
+- End-Card : {sp3['end_card']}
+- Script : {sp3.get('script_poli') or sp3.get('script_brut') or '[Écouter l’audio]'}
 
-AUDIT DES VRAIES IMAGES CLIENT DISPONIBLES :
-{project.get('images_audit') or 'Aucune photo client auditée.'}
+AUDIT DES VRAIES PHOTOS CLIENT :
+{project.get('images_audit') or 'Aucune photo client fournie.'}
 
-{build_other_spots_context(project, spot_id_4)}
-
-CONSIGNE ADDITIONNELLE : {extra_img_notes or 'Aucune'}
+{build_other_spots_context(project, sid3)}
 
 MISSION :
-1. Tableau de DÉCOUPAGE AUDIO EXACT : Scène | Timecode réel (ex. 0:00.0 – 0:03.2) | Durée entière Google Flow (3 s à 10 s, avec 0,5–1 s de tampon coupe sèche) | Phrase prononcée | Image Ingrédient associée.
-2. Vérifie que le VRAI PRODUIT du client (ou sa preuve tangible issue des images client) apparaît clairement dans ce spot, et qu'il y a un Hook visuel fort dès 0:00.
-3. Rédige UNIQUEMENT les prompts d'IMAGES INGRÉDIENTS en anglais (format vertical 9:16), prêts à copier dans LM Arena (Modèle Max), en respectant strictement la nomenclature : INGRÉDIENT_00_Hook.png, INGRÉDIENT_01_..., jusqu'à INGRÉDIENT_XX_EndCard.png.
-4. Précise pour chaque image les références à joindre (ex. photo produit CLIENT_IMG_01, logo officiel, ou INGRÉDIENT_01 comme base de INGRÉDIENT_02 pour la continuité absolue).
-5. Applique strictement le Filtre Anti-Failles (Sony FX3, lumière vivante, zéro rendu plastique, zéro code hexadécimal, 1 seul univers/produit par image).
-Ne génère pas encore les prompts vidéo."""
+1. Tableau de découpage audio exact : Scène | Timecode réel | Durée entière Google Flow (3–10 s avec 0,5–1 s de tampon) | Texte parlé | Image Ingrédient.
+2. Assure-toi que le VRAI PRODUIT du client apparaît visiblement dans ce spot et que le Hook visuel frappe dès 0:00.
+3. Rédige UNIQUEMENT les prompts d'IMAGES INGRÉDIENTS en anglais (format 9:16, prêts pour LM Arena Modèle Max), nomenclature `INGRÉDIENT_00_Hook.png` ... `INGRÉDIENT_XX_EndCard.png`, avec les références de continuité (photos client ou image précédente).
+4. Applique strictement le Filtre Anti-Failles (Sony FX3, lumière naturelle, zéro rendu plastique, zéro code #hex, 1 seul univers/produit par image)."""
             try:
-                with st.spinner("Écoute de l'audio & création des prompts Images Ingrédients 9:16..."):
+                with st.spinner("Écoute de l'audio & création des prompts Images 9:16..."):
                     res, elapsed = call_ai(
                         active_profile,
                         selected_model,
@@ -1081,198 +996,119 @@ Ne génère pas encore les prompts vidéo."""
                         audio=(audio_file.name, audio_bytes, guess_mime_type(audio_file.name, "audio/mpeg")),
                         temperature=0.6,
                     )
-                spot4["prompts_images"] = res
-                spot4["last_provider_info"] = f"{active_profile['name']} • {selected_model} ({elapsed} s)"
-                log_benchmark(project, f"Audio → Images #4 ({spot4['code']})", active_profile["name"], selected_model, elapsed)
-                save_project_to_disk(project)
-                st.success(f"Découpage audio & prompts images générés en {elapsed} s ({active_profile['name']} • {selected_model}).")
+                sp3["prompts_images"] = res
+                log_benchmark(project, f"Audio → Images #4 ({sp3['code']})", active_profile["name"], selected_model, elapsed)
+                st.success(f"Prompts Images 9:16 prêts en {elapsed} s !")
+                st.rerun()
             except Exception as e:
                 st.error(f"Erreur : {e}")
 
-    spot4["prompts_images"] = st.text_area(
-        f"Découpage & Prompts Images Ingrédients 9:16 ({spot4['code']})",
-        value=spot4.get("prompts_images", ""),
-        height=420,
-        key=f"pimg_{spot_id_4}",
-    )
+    if sp3.get("prompts_images"):
+        sp3["prompts_images"] = st.text_area(
+            f"Prompts Images Ingrédients 9:16 ({sp3['code']}) — à générer dans LM Arena Max",
+            value=sp3["prompts_images"],
+            height=300,
+            key=f"v2_pimg_{sid3}",
+        )
 
-
-# ------------------------------------------------------------------------------
-# ONGLET 5 : PROMPTS VIDÉO FLOW / VIDS + GUIDE CAPCUT + AD COPY
-# ------------------------------------------------------------------------------
-with tab5:
-    st.header("5. Prompts Vidéo (Flow Omni 2.1 / Vids), Guide CapCut & Textes Pub")
-
-    nb = project["brief"].get("nb_spots", 5)
-    spot_labels_5 = {item["id"]: f"{project['spots'][item['id']]['code']} — {project['spots'][item['id']]['angle']}" for item in DEFAULT_ANGLES[:nb]}
-    spot_id_5 = st.selectbox(
-        "Spot concerné",
-        options=list(spot_labels_5.keys()),
-        format_func=lambda k: spot_labels_5[k],
-        key="tab5_spot_selector",
-    )
-    spot5 = project["spots"][spot_id_5]
-
-    c_v1, c_v2 = st.columns(2)
-    target_engine = c_v1.radio(
-        "Générateur vidéo cible",
+    st.divider()
+    c_e1, c_e2 = st.columns(2)
+    target_engine = c_e1.radio(
+        "Moteur vidéo cible",
         ["Google Flow (Omni 2.1 — 3 s à 10 s)", "Google Vids (3 s à 7 s par Start Frame)"],
         horizontal=True,
-        key=f"eng_{spot_id_5}",
+        key=f"v2_eng_{sid3}",
     )
-    use_motion = c_v2.checkbox(
-        "Activer Motion Design & Pictogrammes lumineux (scroll, œil, bulle WhatsApp, coche, onde sonore)",
-        value=bool(spot5.get("motion", True)),
-        key=f"mot5_{spot_id_5}",
+    use_motion = c_e2.checkbox(
+        "Ajouter Motion Design & Pictogrammes lumineux",
+        value=bool(sp3.get("motion", True)),
+        key=f"v2_mot_{sid3}",
     )
 
-    col_btn1, col_btn2 = st.columns(2)
-    if col_btn1.button("🎬 Générer tous les Prompts Vidéo + Guide CapCut (#5)", type="primary", use_container_width=True):
+    if st.button("🎬 Étape B : Générer Prompts Vidéo (#5) + Guide CapCut + Textes Pub (FB & TikTok)", type="primary", use_container_width=True):
         if not active_profile:
-            st.error("Configure un compte API dans la barre latérale.")
-        elif not spot5.get("prompts_images", "").strip():
-            st.warning("Génère d'abord le découpage et les Images Ingrédients à l'Onglet 4.")
+            st.error("Configure ta clé API dans la barre latérale.")
+        elif not sp3.get("prompts_images", "").strip():
+            st.warning("Lance d'abord l'Étape A (Audio → Prompts Images 9:16).")
         else:
-            motion_directive = (
-                "OUI — intégrer des pictogrammes géométriques minimalistes lumineux et effets discrets (flèche scroll, pause, œil, bulle WhatsApp, coche validée, anneaux chrono, ondes sonores) en cohérence avec le style."
-                if use_motion
-                else "NON — pur cinéma réaliste sans icônes ni pictogrammes."
-            )
-            p5 = f"""Toutes les Images Ingrédients de {spot5['code']} sont générées et validées.
-Rédige maintenant TOUS les prompts vidéo en anglais pour : {target_engine}, en utilisant chaque Image Ingrédient comme image de départ (Start Frame).
+            motion_str = "OUI (pictogrammes minimalistes lumineux : scroll, œil, WhatsApp, coche, chrono, onde sonore)" if use_motion else "NON (pur cinéma réaliste sans icônes)"
+            p5_combo = f"""Toutes les Images Ingrédients de {sp3['code']} sont validées.
+Produis en une seule réponse structurée :
+PARTIE 1 — TOUS LES PROMPTS VIDÉO en anglais pour {target_engine} (1 clip dédié par Image Ingrédient en Start Frame, 100–160 mots chacun, Motion Design : {motion_str}, Filtre Anti-Failles complet : 1 seule action simple, bouche fermée sur plans muets, préservation stricte textes/logos/chiffres, zéro #hex, zéro whoosh, fin obligatoire "Pure clean silence; strictly zero speech, zero voices, zero sighs, zero notification dings, zero loud whooshes, zero swoosh, zero music.").
+PARTIE 2 — GUIDE EXACT DES COUPES CAPCUT (coupes sèches au timecode, coupe silence fin Suno, speed-ramps, sous-titres coupés sur End-Card).
+PARTIE 3 — TEXTES PUBLICITAIRES PRÊTS À COPIER-COLLER :
+- **Facebook Ads** : texte principal sobre et vendeur (4–6 lignes, numéro WhatsApp direct dans le texte), 1 Titre court, 1 Description courte, 1 Commentaire épinglé.
+- **TikTok / Reels** : légende courte + 5 hashtags ciblés.
 
-CONTEXTE DU SPOT :
-- Marque & Secteur : {project['brief'].get('marque')} ({project['brief'].get('secteur')})
-- Angle : {spot5['angle']} ({spot5['funnel']})
-- Style : {spot5['style']}
-- Option Motion Design & Pictogrammes : {motion_directive}
+CONTEXTE :
+{build_brief_summary(project)}
+Spot : {sp3['code']} — {sp3['angle']} ({sp3['funnel']}) | Style : {sp3['style']}
 
-DÉCOUPAGE & IMAGES INGRÉDIENTS VALIDÉS :
-{spot5['prompts_images']}
-
-EXIGENCES OBLIGATOIRES :
-1. 1 clip dédié par Image Ingrédient (durée entière exacte avec 0,5 à 1 s de tampon pour coupes sèches CapCut).
-2. Prompts riches et cinématiques (~100–160 mots chacun) : distance caméra, optique Sony FX3, éclairage, posture ancrée, mouvement caméra 1 direction ou speed-ramp/snap punch-in dynamique calé sur le rythme.
-3. Filtre Anti-Failles strict sur CHAQUE clip :
-   - 1 seule action physique simple et ancrée (zéro double geste de mains complexe).
-   - Sur tout plan humain silencieux : "mouth strictly closed, zero speaking, zero lip movement" + émotion verrouillée jusqu'à la dernière image.
-   - Sur textes, chiffres 3D, écrans et End-Card : "strictly preserve exact spelling, logo geometry, and digits unchanged with zero morphing".
-   - Zéro code hexadécimal (#...), zéro "whoosh / swoosh / slash / pop".
-   - Termine CHAQUE prompt vidéo par : "Pure clean silence; strictly zero speech, zero voices, zero sighs, zero notification dings, zero loud whooshes, zero swoosh, zero music."
-4. Termine par le GUIDE EXACT DES COUPES CAPCUT (timeline coupe par coupe, coupe éventuelle du silence de fin Suno, speed-ramps recommandés, règle sous-titres désactivés sur l'End-Card)."""
-
+IMAGES INGRÉDIENTS VALIDÉES :
+{sp3['prompts_images']}"""
             try:
-                with st.spinner("Génération des prompts vidéo & du guide CapCut..."):
+                with st.spinner("Génération des prompts vidéo, guide CapCut et textes pub..."):
                     res, elapsed = call_ai(
                         active_profile,
                         selected_model,
                         project["system_memory"],
-                        p5,
+                        p5_combo,
                         temperature=0.6,
                     )
-                spot5["prompts_video"] = res
-                log_benchmark(project, f"Prompts Vidéo #5 ({spot5['code']})", active_profile["name"], selected_model, elapsed)
-                save_project_to_disk(project)
-                st.success(f"Prompts vidéo générés en {elapsed} s ({active_profile['name']} • {selected_model}).")
+                sp3["prompts_video"] = res
+                log_benchmark(project, f"Vidéo #5 + Ad Copy ({sp3['code']})", active_profile["name"], selected_model, elapsed)
+                st.success(f"Prompts Vidéo + Guide CapCut + Textes Pub prêts en {elapsed} s !")
+                st.rerun()
             except Exception as e:
                 st.error(f"Erreur : {e}")
 
-    if col_btn2.button("📣 Générer Textes Pub (Facebook Ads + TikTok)", use_container_width=True):
-        if not active_profile:
-            st.error("Configure un compte API dans la barre latérale.")
-        else:
-            p_copy = f"""Rédige les textes publicitaires prêts à copier-coller pour accompagner la vidéo {spot5['code']} ({spot5['angle']} — {spot5['funnel']}).
-
-BRIEF :
-{build_brief_summary(project)}
-
-SCRIPT DE LA VIDÉO :
-{spot5.get('script_poli') or spot5.get('script_brut') or '[Selon le brief]'}
-
-RÈGLES (Junior MonKoun + Andromeda 2.0 + ORBINOV) :
-1. **Facebook Ads** :
-   - Texte principal clair, sobre, ni trop court ni trop long (4 à 6 lignes max), 100 % aligné sur l'angle de ce spot.
-   - Inclure le numéro WhatsApp / contact directement dans la description (pas de lien brut moche si non demandé).
-   - 1 Titre accrocheur court (max 40 caractères) + 1 Description courte.
-   - 1 Commentaire épinglé rassurant (preuve / info pratique / CTA).
-2. **TikTok / Reels** :
-   - Légende courte et percutante (2–3 lignes) + 5 hashtags ciblés locaux et sectoriels.
-Respect strict des règles Meta Ads."""
-            try:
-                with st.spinner("Rédaction des textes publicitaires..."):
-                    res, elapsed = call_ai(active_profile, selected_model, project["system_memory"], p_copy, temperature=0.7)
-                spot5["ad_copy"] = res
-                log_benchmark(project, f"Ad Copy ({spot5['code']})", active_profile["name"], selected_model, elapsed)
-                save_project_to_disk(project)
-                st.success(f"Textes publicitaires générés en {elapsed} s.")
-            except Exception as e:
-                st.error(f"Erreur : {e}")
-
-    spot5["prompts_video"] = st.text_area(
-        f"Prompts Vidéo & Guide CapCut ({spot5['code']})",
-        value=spot5.get("prompts_video", ""),
-        height=380,
-        key=f"pvid_{spot_id_5}",
-    )
-
-    if spot5.get("ad_copy"):
-        spot5["ad_copy"] = st.text_area(
-            f"Textes Publicitaires Facebook & TikTok ({spot5['code']})",
-            value=spot5.get("ad_copy", ""),
-            height=220,
-            key=f"adcp_{spot_id_5}",
+    if sp3.get("prompts_video"):
+        sp3["prompts_video"] = st.text_area(
+            f"Prompts Vidéo, Guide CapCut & Textes Pub ({sp3['code']})",
+            value=sp3["prompts_video"],
+            height=400,
+            key=f"v2_pvid_{sid3}",
         )
 
 
 # ------------------------------------------------------------------------------
-# ONGLET 6 : CHECKLIST, COMPARATEUR DE COMPTES, MÉMOIRE ÉDITABLE & EXPORT
+# ONGLET 4 : CHECKLIST, COMPARATEUR COMPTES, MÉMOIRE & EXPORT
 # ------------------------------------------------------------------------------
-with tab6:
-    st.header("6. Checklist Avant Publication, Comparateur de Comptes & Export")
+with tab4:
+    st.header("4. Checklist Qualité, Comparateur de Comptes & Export Campagne")
 
-    col_chk, col_exp = st.columns([3, 2])
-    with col_chk:
-        st.subheader("✅ Filtre Anti-Failles avant sponsorisation (7 points)")
-        checked_count = 0
-        for i, label in enumerate(CHECKLIST_ITEMS):
-            val = st.checkbox(label, value=project["checklist"].get(str(i), False), key=f"chk_{i}")
-            project["checklist"][str(i)] = val
-            if val:
-                checked_count += 1
-        st.progress(checked_count / len(CHECKLIST_ITEMS))
-        st.caption(f"Validation : **{checked_count} / {len(CHECKLIST_ITEMS)}** points contrôlés.")
+    c_chk, c_exp = st.columns([3, 2])
+    with c_chk:
+        st.subheader("✅ Filtre Anti-Failles avant sponsorisation")
+        done = 0
+        for i, lbl in enumerate(CHECKLIST_ITEMS):
+            v = st.checkbox(lbl, value=project["checklist"].get(str(i), False), key=f"v2_chk_{i}")
+            project["checklist"][str(i)] = v
+            if v:
+                done += 1
+        st.progress(done / len(CHECKLIST_ITEMS))
 
-    with col_exp:
-        st.subheader("📦 Export complet de la campagne")
-        md_content = build_full_campaign_markdown(project)
-        fname = f"campagne_{slugify(project['brief'].get('marque') or 'client')}.md"
+    with c_exp:
+        st.subheader("📦 Export complet (.md)")
+        md = build_full_campaign_markdown(project)
         st.download_button(
             "⬇️ Télécharger toute la campagne (.md)",
-            data=md_content.encode("utf-8"),
-            file_name=fname,
+            data=md.encode("utf-8"),
+            file_name=f"campagne_{slugify(project['brief'].get('marque') or 'client')}.md",
             mime="text/markdown",
             use_container_width=True,
         )
-        if st.button("💾 Sauvegarder le dossier projet (.json)", use_container_width=True):
-            saved_name = save_project_to_disk(project)
-            st.success(f"Dossier sauvegardé : `{saved_name}.json`")
 
     st.divider()
-    st.subheader("⏱️ Journal comparatif de tes comptes & modèles (pour tes tests apprenants)")
-    logs = project.get("benchmark_logs", [])
-    if logs:
-        st.dataframe(logs, use_container_width=True)
+    st.subheader("⏱️ Comparateur de tes comptes API (pour tester & former tes apprenants)")
+    if project.get("benchmark_logs"):
+        st.dataframe(project["benchmark_logs"], use_container_width=True)
     else:
-        st.caption("Lance quelques générations avec tes différents comptes (barre latérale) pour voir ici les temps de réponse et comparer les modèles.")
+        st.caption("Lance une génération avec Compte 1 puis Compte 2 pour comparer ici les modèles et temps de réponse.")
 
     st.divider()
-    st.subheader("🧠 Mémoire Système & Règles Agence (éditable)")
-    project["system_memory"] = st.text_area(
-        "Tu peux ajuster ou enrichir ici tes règles globales sans modifier le code",
-        value=project.get("system_memory", DEFAULT_SYSTEM_MEMORY),
-        height=260,
-    )
+    st.subheader("🧠 Mémoire Système (éditable)")
+    project["system_memory"] = st.text_area("Règles système ORBINOV + Andromeda 2.0", value=project.get("system_memory", DEFAULT_SYSTEM_MEMORY), height=240)
     if st.button("↩️ Réinitialiser la mémoire par défaut"):
         project["system_memory"] = DEFAULT_SYSTEM_MEMORY
-        save_project_to_disk(project)
         st.rerun()
