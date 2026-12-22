@@ -1,25 +1,20 @@
 # -*- coding: utf-8 -*-
 """
 ==============================================================================
-ORBINOV AD STUDIO V3 — MODE "PONT GRATUIT" (Orchestrateur Human-in-the-loop)
+ORBINOV AD STUDIO V3 — MODE "PONT GRATUIT" (Épuré & Calibré Gemini 2026)
 ==============================================================================
-ARCHITECTURE (100% gratuite, zéro machine puissante) :
+ARCHITECTURE (100 % gratuite, zéro machine puissante) :
 
-  [TON APP STREAMLIT] = le CHEF DE CHANTIER (mémoire + chronologie du workflow)
+  [TON APP STREAMLIT] = Chef de chantier (mémoire projet + chronologie)
         │
-        ├─► GEMINI (clé API Google AI Studio GRATUITE)
-        │     Rôle : nettoyer le brief, AUDITER les photos (vision),
-        │             ÉCOUTER les MP3 (durée + timecodes), mémoriser les retours.
+        ├─► GEMINI (clé API Google AI Studio GRATUITE — 1 ou plusieurs comptes)
+        │     Rôle : structurer le brief, AUDITER les photos (vision),
+        │            ÉCOUTER les MP3 (durée + timecodes), convertir en JSON.
         │
         └─► LMARENA (site web gratuit lmarena.ai — modèle Max)
-              Rôle : DIRECTEUR CRÉATIF (scripts, prompts images 9:16, vidéo).
-              TOI = le câble USB : COPIER le Master-Prompt → COLLER dans LMArena
-              → COPIER la réponse → COLLER dans l'App → cliquer MÉMORISER.
-
-requirements.txt (Streamlit Cloud) :
-  streamlit
-  google-genai
-  mutagen
+              Rôle : DIRECTEUR CRÉATIF (scripts, pack audio, images 9:16, vidéo).
+              Workflow : COPIER le Master-Prompt → COLLER dans LMArena
+              → COPIER la réponse → COLLER dans l'App → MÉMORISER.
 ==============================================================================
 """
 import json
@@ -43,16 +38,22 @@ st.set_page_config(
 
 BASE_DIR = Path(__file__).resolve().parent
 PROFILES_FILE = BASE_DIR / "orbinov_api_profiles.json"
-PROJECTS_DIR = BASE_DIR / "projets_orbinov"
-PROJECTS_DIR.mkdir(exist_ok=True)
 
-# Vrais modèles Gemini (le bouton "Tester & lister" actualise automatiquement)
+# Modèles Gemini Free Tier actuels (Google AI Studio — fin 2026)
+# Le bouton "Tester & lister les modèles" actualise automatiquement cette liste.
 DEFAULT_GEMINI_MODELS = [
-    "gemini-2.0-flash",
-    "gemini-2.0-flash-lite",
-    "gemini-1.5-flash",
-    "gemini-1.5-pro",
+    "gemini-4-hydrogen",
+    "gemini-3.8-flash",
+    "gemini-3.6-flash",
+    "gemini-3.5-flash-lite",
+    "gemini-2.5-flash",
 ]
+
+# Mots-clés des modèles non compatibles avec generateContent texte/vision/audio
+EXCLUDED_MODEL_KEYWORDS = (
+    "embedding", "imagen", "veo", "tts", "live", "transcribe",
+    "image", "aqa", "nano-banana", "robotics", "computer-use",
+)
 
 STYLES_VISUELS = [
     "Style 1 — Solaire Organique & Pureté",
@@ -80,18 +81,18 @@ DEFAULT_ANGLES = [
 ]
 
 DEFAULT_SYSTEM_MEMORY = """RÈGLES SYSTÈME NON NÉGOCIABLES (MÉTHODE ORBINOV + ANDROMEDA 2.0 + JUNIOR MONKOUN) :
-1. RÔLE DE DIRECTEUR CRÉATIF PROACTIF :
-- Ne recopie jamais les infos brutes : analyse-les, élève le niveau stratégique, trouve les douleurs psychologiques profondes et propose les meilleurs choix créatifs adaptés au secteur.
+1. DIRECTEUR CRÉATIF PROACTIF :
+- Ne recopie jamais les infos brutes : élève le niveau stratégique, identifie la vraie douleur psychologique et propose les meilleurs choix créatifs adaptés au secteur.
 2. LOGIQUE META ANDROMEDA 2.0 (DIVERSIFICATION RÉELLE) :
 - La créative EST le ciblage : l'algorithme lit l'image, le visage, le décor, le texte et le son.
-- Deux publicités avec le même visage, le même décor ou le même message comptent comme UNE SEULE idée.
+- Deux pubs avec le même visage, le même décor ou le même message comptent comme UNE SEULE idée.
 - Chaque spot DOIT porter un trio distinct : 1 sous-persona/moment de vie + 1 visage/profil différent + 1 situation/décor différent.
-- Signal clair dès 0:00 : on doit comprendre immédiatement pour qui c'est et quel problème/désir est traité.
+- Signal clair dès 0:00 : on comprend immédiatement pour qui c'est et quel problème/désir est traité.
 3. RÈGLE PRODUIT & CONVERSION :
-- Le vrai produit du client (ou sa preuve visuelle tangible) doit apparaître clairement dans TOUTES les créatives.
+- Le vrai produit du client (ou sa preuve visuelle tangible) apparaît clairement dans TOUTES les créatives.
 - Structure 4 temps (25–30 s, 55–75 mots) : Stop-Scroll (0–2 s) → Tension/Problème (2–9 s) → Basculement & Preuve Visuelle (9–19 s) → Conversion simple (19–30 s).
-- Bannir tous les clichés : « Dans un monde où... », « Ne cherchez plus », « Découvrez la révolution », « Mais ce n'est pas tout », « N'attendez plus », « Votre partenaire de confiance », « Votre satisfaction, notre priorité ».
-- Respect strict des politiques Meta Ads.
+- Bannir les clichés : « Dans un monde où... », « Ne cherchez plus », « Découvrez la révolution », « Mais ce n'est pas tout », « N'attendez plus », « Votre partenaire de confiance », « Votre satisfaction, notre priorité ».
+- Conformité stricte Meta Ads (zéro accusation personnelle agressive, zéro promesse médicale exagérée).
 4. FILTRE ANTI-FAILLES VISUEL & AUDIO (IMAGES 9:16 & VIDÉO FLOW / VIDS) :
 - Réalisme optique Sony FX3, lumière naturelle vivante, textures de peau réelles. Bannir : « 8K, unreal engine, octane render », rendu plastique IA.
 - ZÉRO code couleur hexadécimal (#...) dans les prompts : décrire les couleurs en anglais naturel.
@@ -100,7 +101,7 @@ DEFAULT_SYSTEM_MEMORY = """RÈGLES SYSTÈME NON NÉGOCIABLES (MÉTHODE ORBINOV +
 - Sur tout plan humain silencieux : "mouth strictly closed, zero speaking, zero lip movement".
 - Sur textes, chiffres 3D, écrans et End-Card : "strictly preserve exact spelling, logo geometry, and digits unchanged with zero morphing".
 - Durées en secondes entières : 3–10 s pour Google Flow, 3–7 s par Start Frame dans Google Vids.
-- Interdiction des bruits « whoosh », « swoosh », « slash », « pop ».
+- Zéro bruit « whoosh », « swoosh », « slash », « pop ».
 - Chaque prompt vidéo se termine par : "Pure clean silence; strictly zero speech, zero voices, zero sighs, zero notification dings, zero loud whooshes, zero swoosh, zero music."
 """
 
@@ -113,6 +114,7 @@ CHECKLIST_ITEMS = [
     "6. Zone de sécurité mobile 9:16 : aucun texte ou logo critique caché par les icônes TikTok/Reels ou la légende ?",
     "7. Conformité Meta Ads : zéro formulation agressive, promesse trompeuse ou allégation interdite ?",
 ]
+
 
 # ==============================================================================
 # PERSISTANCE & UTILITAIRES
@@ -127,16 +129,19 @@ def load_api_profiles() -> List[Dict[str, str]]:
             pass
     return []
 
+
 def save_api_profiles(profiles: List[Dict[str, str]]) -> None:
     try:
         PROFILES_FILE.write_text(json.dumps(profiles, ensure_ascii=False, indent=2), encoding="utf-8")
     except Exception:
         pass
 
+
 def slugify(text: str) -> str:
     text = text.strip().lower()
     text = re.sub(r"[^a-z0-9]+", "_", text)
     return text.strip("_") or "projet_client"
+
 
 def create_empty_project() -> Dict[str, Any]:
     spots = {}
@@ -152,13 +157,11 @@ def create_empty_project() -> Dict[str, Any]:
             "pack_flow_music": "",
             "audio_nom": "",
             "audio_duree_sec": 0.0,
-            "audio_analysis": "",      # NOUVEAU V3 : découpage timecodes mesuré par Gemini
+            "audio_analysis": "",
             "prompts_images": "",
             "prompts_video": "",
-            "ad_copy": "",
         }
     return {
-        "project_name": "",
         "updated_at": datetime.now().strftime("%Y-%m-%d %H:%M"),
         "raw_input": "",
         "ai_diagnosis": "",
@@ -176,10 +179,12 @@ def create_empty_project() -> Dict[str, Any]:
         "benchmark_logs": [],
     }
 
+
 def get_audio_duration_seconds(audio_bytes: bytes) -> Optional[float]:
     try:
         from io import BytesIO
         from mutagen import File as MutagenFile
+
         audio = MutagenFile(BytesIO(audio_bytes))
         if audio is not None and audio.info is not None:
             return round(float(audio.info.length), 2)
@@ -187,12 +192,14 @@ def get_audio_duration_seconds(audio_bytes: bytes) -> Optional[float]:
         pass
     return None
 
+
 def guess_mime_type(filename: str, fallback: str = "application/octet-stream") -> str:
     ext = Path(filename).suffix.lower()
     return {
         ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp",
         ".mp3": "audio/mpeg", ".wav": "audio/wav", ".m4a": "audio/mp4", ".ogg": "audio/ogg",
     }.get(ext, fallback)
+
 
 def extract_json_object(raw_text: str) -> Optional[Dict[str, Any]]:
     text = raw_text.strip()
@@ -210,14 +217,28 @@ def extract_json_object(raw_text: str) -> Optional[Dict[str, Any]]:
                 return None
     return None
 
+
 def strip_code_fences(text: str) -> str:
     t = text.strip()
     t = re.sub(r"^```[a-zA-Z]*\s*", "", t)
     t = re.sub(r"\s*```$", "", t)
     return t.strip()
 
+
+def format_gemini_error(err: Exception) -> str:
+    msg = str(err)
+    low = msg.lower()
+    if "429" in msg or "quota" in low or "resource_exhausted" in low:
+        return "Quota gratuit atteint (erreur 429). Attends 1 minute, change de modèle (ex. gemini-3.6-flash) ou bascule sur ton 2e compte Gemini dans la barre latérale."
+    if "404" in msg or "not found" in low:
+        return f"Modèle introuvable sur cette clé ({msg}). Clique sur « 🔍 Tester & lister les modèles » dans la barre latérale pour charger les modèles exacts de ton compte."
+    if "401" in msg or "403" in msg or "api_key" in low or "invalid" in low:
+        return "Clé API refusée ou invalide. Vérifie que tu as bien copié toute la clé AIza... depuis aistudio.google.com."
+    return f"Erreur Gemini : {msg}"
+
+
 # ==============================================================================
-# GEMINI GRATUIT — LE SECRÉTAIRE / INGÉNIEUR AUDIO / MÉMOIRE
+# GEMINI GRATUIT — AUDIT VISUEL, ÉCOUTE AUDIO & STRUCTURATION JSON
 # ==============================================================================
 def list_gemini_models(api_key: str) -> Tuple[List[str], str]:
     if not api_key.strip():
@@ -225,19 +246,34 @@ def list_gemini_models(api_key: str) -> Tuple[List[str], str]:
     start = time.time()
     try:
         from google import genai
+
         client = genai.Client(api_key=api_key.strip())
         models = []
         for m in client.models.list():
             name = getattr(m, "name", "") or ""
             if name.startswith("models/"):
                 name = name.replace("models/", "", 1)
-            if name and "gemini" in name.lower():
-                models.append(name)
+            low = name.lower()
+            if not name or "gemini" not in low:
+                continue
+            if any(bad in low for bad in EXCLUDED_MODEL_KEYWORDS):
+                continue
+            # Vérifie que generateContent est supporté si l'attribut est exposé
+            actions = getattr(m, "supported_actions", None) or getattr(m, "supported_generation_methods", None)
+            if actions and not any("generatecontent" in str(a).lower() for a in actions):
+                continue
+            models.append(name)
+
         models = sorted(list(dict.fromkeys(models)), reverse=True)
+        # Remonte en tête les modèles Free Tier 2026 les plus fiables s'ils sont présents
+        priority = [m for m in DEFAULT_GEMINI_MODELS if m in models]
+        others = [m for m in models if m not in priority]
+        ordered = priority + others
         elapsed = round(time.time() - start, 2)
-        return models or DEFAULT_GEMINI_MODELS, f"OK en {elapsed} s ({len(models)} modèles détectés)."
+        return ordered or DEFAULT_GEMINI_MODELS, f"OK en {elapsed} s ({len(ordered)} modèles multimodaux prêts)."
     except Exception as e:
-        return [], f"Erreur : {e}"
+        return [], format_gemini_error(e)
+
 
 def call_gemini(
     api_key: str,
@@ -251,7 +287,8 @@ def call_gemini(
 ) -> Tuple[str, float]:
     from google import genai
     from google.genai import types
-    client = genai.Client(api_key=api_key)
+
+    client = genai.Client(api_key=api_key.strip())
     contents: List[Any] = [user_prompt]
     if images:
         for fname, img_bytes, mime in images:
@@ -261,24 +298,39 @@ def call_gemini(
         fname, aud_bytes, mime = audio
         contents.append(f"[FICHIER AUDIO : {fname}]")
         contents.append(types.Part.from_bytes(data=aud_bytes, mime_type=mime))
-    cfg_kwargs: Dict[str, Any] = {"system_instruction": system_instruction, "temperature": temperature}
+
+    cfg_kwargs: Dict[str, Any] = {
+        "system_instruction": system_instruction,
+        "temperature": temperature,
+    }
     if expect_json:
         cfg_kwargs["response_mime_type"] = "application/json"
+
     t0 = time.time()
     response = client.models.generate_content(
-        model=model, contents=contents, config=types.GenerateContentConfig(**cfg_kwargs)
+        model=model,
+        contents=contents,
+        config=types.GenerateContentConfig(**cfg_kwargs),
     )
     return (response.text or "").strip(), round(time.time() - t0, 2)
 
-def log_benchmark(project: Dict[str, Any], step: str, model: str, elapsed: float) -> None:
-    project.setdefault("benchmark_logs", []).insert(0, {
-        "heure": datetime.now().strftime("%H:%M:%S"),
-        "etape": step, "modele": model, "duree_sec": elapsed,
-    })
+
+def log_benchmark(project: Dict[str, Any], step: str, account: str, model: str, elapsed: float) -> None:
+    project.setdefault("benchmark_logs", []).insert(
+        0,
+        {
+            "heure": datetime.now().strftime("%H:%M:%S"),
+            "etape": step,
+            "compte": account,
+            "modele": model,
+            "duree_sec": elapsed,
+        },
+    )
     project["benchmark_logs"] = project["benchmark_logs"][:30]
 
+
 # ==============================================================================
-# CONSTRUCTEURS DE CONTEXTE (LA MÉMOIRE DU WORKFLOW)
+# CONSTRUCTEURS DE CONTEXTE & MASTER-PROMPTS LMARENA
 # ==============================================================================
 def build_brief_summary(project: Dict[str, Any]) -> str:
     b = project["brief"]
@@ -295,6 +347,7 @@ def build_brief_summary(project: Dict[str, Any]) -> str:
         f"- Couleurs & matières (sans hex) : {b.get('couleurs_matieres') or '[Adaptées au secteur]'}",
     ])
 
+
 def build_other_spots_context(project: Dict[str, Any], current_spot_id: str) -> str:
     lines = []
     for sid, s in project["spots"].items():
@@ -307,8 +360,8 @@ def build_other_spots_context(project: Dict[str, Any], current_spot_id: str) -> 
         return "Aucun autre spot déjà figé."
     return "DÉCORS & PERSONAS DÉJÀ PRIS PAR LES AUTRES SPOTS (INTERDICTION DE RÉPÉTER) :\n" + "\n".join(lines)
 
+
 def with_rules(project: Dict[str, Any], body: str) -> str:
-    """Injecte la MÉMOIRE SYSTÈME dans chaque Master-Prompt (LMArena est amnésique)."""
     return f"""{project.get('system_memory', DEFAULT_SYSTEM_MEMORY)}
 
 ════════════════════════════════════════════════════════
@@ -316,21 +369,19 @@ def with_rules(project: Dict[str, Any], body: str) -> str:
 ════════════════════════════════════════════════════════
 {body}"""
 
-# ==============================================================================
-# CONSTRUCTEURS DE MASTER-PROMPTS POUR LMARENA (100% local, 0 requête API)
-# ==============================================================================
+
 def build_master_prompt_1(project: Dict[str, Any]) -> str:
     nb = project["brief"].get("nb_spots", 5)
     styles_txt = "\n".join(f"- {s}" for s in STYLES_VISUELS)
     endcards_txt = "\n".join(f"- {e}" for e in END_CARDS)
     audit = project.get("images_audit", "").strip()
     audit_part = (
-        f"AUDIT DES VRAIES PHOTOS CLIENT (déjà réalisé — tiens-en compte pour les décors et le produit) :\n{audit[:2500]}"
+        f"AUDIT DES VRAIES PHOTOS CLIENT (tiens-en compte pour les décors et le produit) :\n{audit[:2500]}"
         if audit else
         "AUCUNE PHOTO CLIENT fournie : indique dans le diagnostic quelles photos précises demander au client."
     )
     raw = project.get("raw_input", "").strip()
-    raw_part = f"\nINFOS BRUTES D'ORIGINE DU CLIENT :\n{raw[:2000]}\n" if raw else ""
+    raw_part = f"\nINFOS BRUTES D'ORIGINE :\n{raw[:2000]}\n" if raw else ""
     body = f"""Tu es un Directeur Créatif & Stratège Meta Ads (Andromeda 2.0) spécialisé en spots vidéo 25–30 s ultra-vendeurs.
 
 BRIEF PRO STRUCTURÉ :
@@ -338,15 +389,15 @@ BRIEF PRO STRUCTURÉ :
 {raw_part}
 {audit_part}
 
-STYLES VISUELS AUTORISÉS (1 style DIFFÉRENT par spot, parfaitement adapté au secteur) :
+STYLES VISUELS AUTORISÉS (1 style DIFFÉRENT par spot, adapté au secteur) :
 {styles_txt}
 
 END-CARDS AUTORISÉES :
 {endcards_txt}
 
-TÂCHE : conçois {nb} spots radicalement distincts (Andromeda 2.0) et retourne UNIQUEMENT un objet JSON valide avec EXACTEMENT cette structure :
+TÂCHE : conçois {nb} spots radicalement distincts (Andromeda 2.0) et retourne UNIQUEMENT un objet JSON valide :
 {{
-  "diagnostic_strategique": "3 à 5 points concrets : le vrai levier psychologique qui fera vendre, ce qu'il faut améliorer dans l'offre, ce qu'il faut absolument éviter.",
+  "diagnostic_strategique": "3 à 5 points concrets : levier psychologique n°1, améliorations de l'offre, pièges à éviter.",
   "brief": {{
     "marque": "...", "secteur": "...", "produit": "...", "cible": "...",
     "localisation": "...", "probleme": "...", "offre_prix": "...",
@@ -372,8 +423,9 @@ TÂCHE : conçois {nb} spots radicalement distincts (Andromeda 2.0) et retourne 
 IMPORTANT : exactement {nb} objets dans "spots" (id "spot_1" à "spot_{nb}", le dernier peut afficher le prix). JSON UNIQUEMENT, aucun texte autour."""
     return with_rules(project, body)
 
+
 def build_master_prompt_improve_script(project: Dict[str, Any], sp: Dict[str, Any]) -> str:
-    body = f"""Tu es Junior MonKoun, copywriter Meta Ads senior spécialisé Afrique francophone.
+    body = f"""Tu es copywriter Meta Ads senior spécialisé Afrique francophone.
 
 CONTEXTE CAMPAGNE :
 {build_brief_summary(project)}
@@ -382,10 +434,10 @@ SCRIPT V1 À AMÉLIORER ({sp['code']} — {sp['angle']}) :
 {sp['script_brut']}
 
 TÂCHE :
-1) CRITIQUE la V1 en exactement 3 points courts (clichés restants, force du Hook 0:00, rythme).
+1) CRITIQUE la V1 en 3 points courts (clichés restants, force du Hook 0:00, rythme).
 2) RÉÉCRIS une V2 de 55–75 mots : plus locale ({project['brief'].get('localisation')}), Hook plus choc dès 0:00, langage humain naturel, zéro cliché interdit, CTA exact à la fin.
 
-FORMAT DE SORTIE STRICT (pour permettre l'extraction automatique) :
+FORMAT STRICT :
 CRITIQUE:
 - point 1
 - point 2
@@ -393,6 +445,7 @@ CRITIQUE:
 SCRIPT_V2:
 (le script V2 complet ici, rien d'autre après)"""
     return with_rules(project, body)
+
 
 def build_master_prompt_2(project: Dict[str, Any], sp: Dict[str, Any]) -> str:
     body = f"""À partir du script publicitaire ci-dessous, prépare en UNE seule fois les 3 livrables audio prêts à copier-coller.
@@ -414,22 +467,29 @@ RETOURNE UNIQUEMENT un JSON valide avec ces 3 clés :
 }}"""
     return with_rules(project, body)
 
+
 def build_audio_listen_prompt(project: Dict[str, Any], sp: Dict[str, Any]) -> str:
     script = sp.get("script_poli") or sp.get("script_brut") or "[inconnu — transcris ce que tu entends]"
+    duree_info = (
+        f"- Durée exacte mesurée du fichier : {sp['audio_duree_sec']} secondes (respecte impérativement cette borne totale)."
+        if sp.get("audio_duree_sec")
+        else "- Mesure la durée totale exacte à l'écoute."
+    )
     return f"""Écoute attentivement ce fichier audio publicitaire et produis son découpage technique EXACT.
 
 CONTEXTE :
-- Spot : {sp['code']} — {sp['angle']} pour la marque {project['brief'].get('marque') or '[MARQUE]'}
-- Script prévu (pour t'aider à suivre) : {script}
+- Spot : {sp['code']} — {sp['angle']} pour {project['brief'].get('marque') or '[MARQUE]'}
+{duree_info}
+- Script prévu : {script}
 
 PRODUIS UNIQUEMENT un tableau Markdown :
-| Scène | Timecode début–fin | Durée (s) | Texte parlé entendu | Intention visuelle suggérée |
+| Scène | Timecode début–fin | Durée Flow entière (3–10 s) | Texte parlé entendu | Intention visuelle suggérée |
 
 RÈGLES :
-- Mesure la durée TOTALE exacte du fichier.
-- Découpe par phrases naturelles : chaque scène entre 3 et 10 s (exigence Google Flow).
-- Signale TOUT silence de fin à couper dans CapCut (fréquent avec Suno).
+- Découpe par phrases naturelles : chaque scène en secondes entières entre 3 s et 10 s (avec 0,5–1 s de tampon pour coupe sèche CapCut).
+- Signale TOUT silence résiduel ou coup de basse en fin de piste à couper dans CapCut (fréquent avec Suno).
 - Termine par une ligne exacte : DURÉE TOTALE: XX.X s | SILENCE FIN À COUPER: X.X s"""
+
 
 def build_master_prompt_3(project: Dict[str, Any], sp: Dict[str, Any], sid: str) -> str:
     body = f"""Tu es Directeur Artistique photo spécialisé Meta Ads 9:16.
@@ -452,16 +512,17 @@ AUDIT DES VRAIES PHOTOS CLIENT :
 
 {build_other_spots_context(project, sid)}
 
-TÂCHE : Rédige UNIQUEMENT les prompts d'IMAGES INGRÉDIENTS en ANGLAIS, format vertical 9:16, prêts à coller dans un générateur d'images :
+TÂCHE : Rédige UNIQUEMENT les prompts d'IMAGES INGRÉDIENTS en ANGLAIS, format vertical 9:16, prêts à coller dans LM Arena (Modèle Max) :
 1. UNE image par scène du découpage audio + 1 image End-Card finale.
 2. Nomenclature exacte : INGRÉDIENT_00_Hook.png, INGRÉDIENT_01_....png ... INGRÉDIENT_XX_EndCard.png
 3. Réalisme optique Sony FX3, lumière naturelle vivante, textures de peau réelles, zéro rendu plastique IA.
 4. ZÉRO code couleur hexadécimal : décris les couleurs en mots anglais naturels.
 5. Le VRAI PRODUIT du client (ou sa preuve visuelle tangible) doit apparaître clairement.
 6. Personnage, décor et tenues cohérents avec la localisation ({project['brief'].get('localisation')}).
-7. Une seule action physique simple par image, mains bien dans le cadre.
-8. Si des photos client existent : indique lesquelles servir de référence de continuité."""
+7. 1 seul univers/produit par image, 1 action simple, mains bien dans le cadre.
+8. Précise les références de continuité à joindre (photo client CLIENT_IMG_XX, logo officiel ou image précédente)."""
     return with_rules(project, body)
+
 
 def build_master_prompt_4(project: Dict[str, Any], sp: Dict[str, Any], target_engine: str, use_motion: bool) -> str:
     motion_str = (
@@ -493,15 +554,16 @@ PARTIE 1 — PROMPTS VIDÉO (en ANGLAIS, 100–160 mots chacun) : 1 prompt par i
 - Zéro #hex, zéro whoosh
 - Chaque prompt se termine EXACTEMENT par : "Pure clean silence; strictly zero speech, zero voices, zero sighs, zero notification dings, zero loud whooshes, zero swoosh, zero music."
 
-PARTIE 2 — GUIDE EXACT DES COUPES CAPCUT : coupes sèches au timecode (selon le découpage audio), coupe du silence de fin, speed-ramps, sous-titres coupés sur l'End-Card, zones de sécurité 9:16.
+PARTIE 2 — GUIDE EXACT DES COUPES CAPCUT : coupes sèches au timecode, coupe du silence de fin, speed-ramps, sous-titres coupés sur l'End-Card, zones de sécurité 9:16.
 
 PARTIE 3 — TEXTES PUBLICITAIRES prêts à copier-coller :
 - Facebook Ads : texte principal (4–6 lignes, numéro WhatsApp direct dans le texte), 1 titre court, 1 description, 1 commentaire épinglé
 - TikTok / Reels : légende courte + 5 hashtags ciblés"""
     return with_rules(project, body)
 
+
 # ==============================================================================
-# INGESTION DES RÉPONSES LMARENA (la mémoire s'enrichit)
+# INGESTION & EXPORT
 # ==============================================================================
 def structure_with_gemini(raw_text: str, schema_desc: str, api_key: str, model: str) -> Tuple[Optional[Dict[str, Any]], float]:
     prompt = f"""Convertis le texte brut ci-dessous en JSON STRICT valide.
@@ -519,6 +581,7 @@ TEXTE BRUT :
     )
     return extract_json_object(res), elapsed
 
+
 def try_fill_project_from_json(project: Dict[str, Any], parsed: Dict[str, Any]) -> int:
     if not isinstance(parsed, dict):
         return 0
@@ -535,8 +598,10 @@ def try_fill_project_from_json(project: Dict[str, Any], parsed: Dict[str, Any]) 
         sid = f"spot_{idx+1}"
         if sid in project["spots"] and isinstance(sp, dict):
             target = project["spots"][sid]
-            for fld in ["angle", "funnel", "persona_specifique", "decor_specifique",
-                        "style", "voix", "end_card", "pourquoi_ca_vend", "script_brut"]:
+            for fld in [
+                "angle", "funnel", "persona_specifique", "decor_specifique",
+                "style", "voix", "end_card", "pourquoi_ca_vend", "script_brut",
+            ]:
                 if sp.get(fld):
                     target[fld] = str(sp[fld])
             if "motion" in sp:
@@ -545,6 +610,7 @@ def try_fill_project_from_json(project: Dict[str, Any], parsed: Dict[str, Any]) 
                 target["afficher_prix"] = bool(sp["afficher_prix"])
             count += 1
     return count
+
 
 def get_workflow_status(project: Dict[str, Any]) -> List[Tuple[str, bool]]:
     spots = project["spots"]
@@ -557,6 +623,7 @@ def get_workflow_status(project: Dict[str, Any]) -> List[Tuple[str, bool]]:
         ("5. Prompts Images 9:16 (LMArena)", any_spot("prompts_images")),
         ("6. Prompts Vidéo + Ad Copy (LMArena)", any_spot("prompts_video")),
     ]
+
 
 def build_full_campaign_markdown(project: Dict[str, Any]) -> str:
     b = project["brief"]
@@ -589,6 +656,7 @@ def build_full_campaign_markdown(project: Dict[str, Any]) -> str:
                 out += [f"### {title}", s[field], ""]
     return "\n".join(out)
 
+
 # ==============================================================================
 # INITIALISATION SESSION
 # ==============================================================================
@@ -599,37 +667,42 @@ if "api_profiles" not in st.session_state:
 if "detected_models" not in st.session_state:
     st.session_state.detected_models = DEFAULT_GEMINI_MODELS.copy()
 if "mp_store" not in st.session_state:
-    st.session_state.mp_store = {}          # Master-Prompts générés (par étape / spot)
+    st.session_state.mp_store = {}
 if "refresh_v" not in st.session_state:
-    st.session_state.refresh_v = 0          # Compteur pour rafraîchir les zones éditables
+    st.session_state.refresh_v = 0
+
+# Applique un changement de compte en attente AVANT l'instanciation du selectbox (évite le crash Streamlit)
+if "pending_profile_name" in st.session_state:
+    st.session_state["active_profile_name"] = st.session_state.pop("pending_profile_name")
 
 project = st.session_state.project
 rv = st.session_state.refresh_v
 
+
 # ==============================================================================
-# BARRE LATÉRALE : CLÉ GEMINI GRATUITE + CHRONOLOGIE + SAUVEGARDE
+# BARRE LATÉRALE : CLÉS GEMINI + CHRONOLOGIE + SAUVEGARDE CLOUD
 # ==============================================================================
 with st.sidebar:
     st.title("🎬 ORBINOV Studio V3")
-    st.caption("Mode **Pont Gratuit** • Gemini = mémoire & audio • LMArena = créatif")
+    st.caption("Mode **Pont Gratuit** • Gemini = vision/audio • LMArena = créatif")
 
-    # ---------- Chronologie du workflow ----------
     st.subheader("📍 Chronologie du Workflow")
     for label, done in get_workflow_status(project):
         st.markdown(f"{'✅' if done else '⬜'} {label}")
 
     st.divider()
 
-    # ---------- Profil Gemini (gratuit) ----------
     st.subheader("🔑 Clé Gemini (AI Studio — Gratuite)")
-    st.caption("Crée ta clé gratuite sur **aistudio.google.com** → Get API Key.")
+    st.caption("Crée ta clé sur **aistudio.google.com** → Get API Key.")
 
     profiles = st.session_state.api_profiles
     profile_names = [p["name"] for p in profiles]
     active_profile: Optional[Dict[str, str]] = None
 
     if profile_names:
-        selected_name = st.selectbox("Compte actif", options=profile_names, key="active_profile_name")
+        if st.session_state.get("active_profile_name") not in profile_names:
+            st.session_state["active_profile_name"] = profile_names[0]
+        selected_name = st.selectbox("Compte actif (bascule 1 clic)", options=profile_names, key="active_profile_name")
         active_profile = next((p for p in profiles if p["name"] == selected_name), None)
         if active_profile:
             k = active_profile["api_key"]
@@ -637,9 +710,8 @@ with st.sidebar:
             st.success(f"✅ Actif : **{active_profile['name']}** (`{masked}`)")
 
     with st.expander("➕ Ajouter une clé Gemini", expanded=not bool(profile_names)):
-        new_key = st.text_input("Colle ta clé API Google AI Studio", type="password",
-                                placeholder="AIza...", key="np_k")
-        new_name = st.text_input("Nom du compte (optionnel)", placeholder="Ex. Gemini Perso", key="np_n")
+        new_key = st.text_input("Colle ta clé API Google AI Studio", type="password", placeholder="AIza...", key="np_k")
+        new_name = st.text_input("Nom du compte (optionnel)", placeholder="Ex. Compte 1 (Simple) / Compte 2 (Pro)", key="np_n")
         c1, c2 = st.columns(2)
         if c1.button("💾 Activer / Enregistrer", type="primary", use_container_width=True):
             if not new_key.strip():
@@ -647,12 +719,10 @@ with st.sidebar:
             else:
                 auto_name = new_name.strip() or f"Gemini #{len(profiles) + 1}"
                 updated = [p for p in profiles if p["name"] != auto_name]
-                updated.append({"name": auto_name, "provider": "Google AI Studio (Gemini)",
-                                "api_key": new_key.strip(), "base_url": ""})
+                updated.append({"name": auto_name, "api_key": new_key.strip()})
                 st.session_state.api_profiles = updated
                 save_api_profiles(updated)
-                st.session_state["active_profile_name"] = auto_name
-                st.success(f"Clé activée sous « {auto_name} » !")
+                st.session_state["pending_profile_name"] = auto_name
                 st.rerun()
         if active_profile and c2.button("🗑️ Supprimer actif", use_container_width=True):
             updated = [p for p in profiles if p["name"] != active_profile["name"]]
@@ -662,16 +732,19 @@ with st.sidebar:
 
     if active_profile:
         if st.button("🔍 Tester & lister les modèles", use_container_width=True):
-            with st.spinner("Test en cours..."):
+            with st.spinner("Vérification de la clé Gemini..."):
                 models_found, msg = list_gemini_models(active_profile["api_key"])
             if models_found:
                 st.session_state.detected_models = models_found
                 st.success(msg)
             else:
                 st.error(msg)
-        selected_model = st.selectbox("Modèle Gemini actif",
-                                      options=st.session_state.detected_models or DEFAULT_GEMINI_MODELS, index=0)
-        custom_model = st.text_input("ID modèle personnalisé (optionnel)", value="", placeholder="Ex. gemini-2.0-flash")
+        selected_model = st.selectbox(
+            "Modèle Gemini actif",
+            options=st.session_state.detected_models or DEFAULT_GEMINI_MODELS,
+            index=0,
+        )
+        custom_model = st.text_input("ID modèle personnalisé (optionnel)", value="", placeholder="Ex. gemini-3.8-flash")
         if custom_model.strip():
             selected_model = custom_model.strip()
     else:
@@ -679,13 +752,14 @@ with st.sidebar:
 
     st.divider()
 
-    # ---------- Sauvegarde Projet ----------
     st.subheader("☁️ Sauvegarde Projet")
     proj_json = json.dumps(project, ensure_ascii=False, indent=2).encode("utf-8")
     st.download_button(
-        "⬇️ Sauvegarder le projet (.json)", data=proj_json,
+        "⬇️ Sauvegarder le projet (.json)",
+        data=proj_json,
         file_name=f"projet_{slugify(project['brief'].get('marque') or 'client')}.json",
-        mime="application/json", use_container_width=True,
+        mime="application/json",
+        use_container_width=True,
     )
     imported_json = st.file_uploader("⬆️ Reprendre un projet (.json)", type=["json"], key="import_proj_json")
     if imported_json is not None and st.button("📂 Charger ce fichier projet", use_container_width=True):
@@ -694,6 +768,7 @@ with st.sidebar:
             base = create_empty_project()
             base.update(loaded)
             st.session_state.project = base
+            st.session_state.mp_store = {}
             st.session_state.refresh_v += 1
             st.success("Projet restauré !")
             st.rerun()
@@ -704,6 +779,7 @@ with st.sidebar:
         st.session_state.mp_store = {}
         st.session_state.refresh_v += 1
         st.rerun()
+
 
 # ==============================================================================
 # CORPS PRINCIPAL : 4 ONGLETS
@@ -723,16 +799,16 @@ with tab1:
 
     with st.expander("ℹ️ Comment fonctionne le Pont Gratuit ?", expanded=False):
         st.markdown(
-            "1. **Étape A** : Gemini (gratuit) nettoie ton brief et audite les photos client.\n"
-            "2. **Étape B** : l'App fabrique le **MASTER-PROMPT** complet (mémoire + règles + brief). Tu le **copies** et le **colles** dans **lmarena.ai** (Direct Chat, modèle Max).\n"
+            "1. **Étape A** : Gemini (gratuit) nettoie ton brief et audite les photos client (avec prompts de sublimation).\n"
+            "2. **Étape B** : l'App fabrique le **MASTER-PROMPT** complet. Tu le **copies** et le **colles** dans **lmarena.ai** (Direct Chat, modèle Max).\n"
             "3. **Étape C** : tu **colles la réponse de LMArena** ici → l'App la mémorise et remplit tout automatiquement.\n\n"
-            "💡 Astuce : mets l'App à gauche et LMArena à droite de ton écran (Touche Windows + flèches)."
+            "💡 Astuce : mets l'App à gauche et LMArena à droite (Touche Windows + flèches)."
         )
 
     project["raw_input"] = st.text_area(
         "Tes informations brutes (message WhatsApp du client, produit, prix, ville, objectif...)",
         value=project.get("raw_input", ""), height=150, key=f"raw_input_{rv}",
-        placeholder="Exemple : Un client à Yaoundé vend un savon naturel au curcuma et miel à 5 000 FCFA pour femmes ayant taches et teint terne. Commandes sur WhatsApp (+237...). Je veux des pubs crédibles qui montrent vraiment le produit.",
+        placeholder="Exemple : Un client à Yaoundé vend un savon naturel au curcuma et miel à 5 000 FCFA pour femmes ayant taches et teint terne. Commandes sur WhatsApp (+237...).",
     )
 
     c_opt1, c_opt2 = st.columns([2, 1])
@@ -742,8 +818,10 @@ with tab1:
             type=["png", "jpg", "jpeg", "webp"], accept_multiple_files=True, key="v3_images_uploader",
         )
     with c_opt2:
-        nb_spots = st.radio("Nombre de spots", options=[5, 6],
-                            index=0 if project["brief"].get("nb_spots", 5) == 5 else 1, horizontal=True)
+        nb_spots = st.radio(
+            "Nombre de spots", options=[5, 6],
+            index=0 if project["brief"].get("nb_spots", 5) == 5 else 1, horizontal=True,
+        )
         project["brief"]["nb_spots"] = nb_spots
 
     if uploaded_imgs:
@@ -752,7 +830,6 @@ with tab1:
             with cols[idx % len(cols)]:
                 st.image(img_file, caption=f"CLIENT_IMG_{idx+1:02d}", use_container_width=True)
 
-    # ---------- ÉTAPE A : Gemini nettoie le brief + audite les photos ----------
     st.subheader("🧹 Étape A — Gemini structure ton brief & audite les photos (gratuit)")
     if st.button("🧹 Analyser avec Gemini", type="primary", use_container_width=True, key="btn_clean_brief"):
         if not active_profile:
@@ -766,14 +843,14 @@ with tab1:
                     tag = f"CLIENT_IMG_{idx+1:02d}_{f.name}"
                     names_list.append(tag)
                     img_payload.append((tag, f.getvalue(), guess_mime_type(f.name, "image/jpeg")))
-            clean_prompt = f"""Analyse ces informations brutes (+ photos jointes s'il y en a) et structure-les.
+            clean_prompt = f"""Analyse ces informations brutes (+ photos jointes s'il y en a) et structure-les en Directeur Créatif Meta Ads.
 DONNÉES BRUTES :
 {project['raw_input'] or '[Voir uniquement les photos jointes]'}
 RETOURNE UNIQUEMENT un JSON valide :
 {{
   "brief": {{"marque": "...", "secteur": "...", "produit": "...", "cible": "...", "localisation": "...", "probleme": "...", "offre_prix": "...", "cta": "...", "coordonnees": "...", "couleurs_matieres": "..."}},
   "diagnostic_strategique": "3 à 5 points : levier psychologique n°1, améliorations de l'offre, pièges à éviter.",
-  "audit_images": "Si photos jointes : tableau Markdown (ID | Ce qu'on voit | UTILISABLE TEL QUEL / À SUBLIMER / À ÉCARTER | Usage recommandé). Sinon : liste des photos précises à demander au client."
+  "audit_images": "Si photos jointes : tableau Markdown (ID | Ce qu'on voit | UTILISABLE TEL QUEL / À SUBLIMER / À ÉCARTER | Usage recommandé) SUIVI des prompts de sublimation en anglais (9:16, Sony FX3, balance des blancs corrigée, respect strict du vrai produit/étiquette, zéro code #hex) pour chaque image À SUBLIMER. Sinon : liste des photos précises à demander au client."
 }}"""
             try:
                 with st.spinner("Gemini analyse ton brief et tes photos..."):
@@ -787,7 +864,8 @@ RETOURNE UNIQUEMENT un JSON valide :
                     try_fill_project_from_json(project, parsed)
                     if names_list:
                         project["images_list"] = names_list
-                    log_benchmark(project, "Étape A — Brief + Audit photos", selected_model, elapsed)
+                    log_benchmark(project, "Étape A — Brief + Audit photos", active_profile["name"], selected_model, elapsed)
+                    st.session_state.mp_store.pop("mp1", None)
                     st.session_state.refresh_v += 1
                     st.success(f"Brief structuré + audit photos en {elapsed} s !")
                     st.rerun()
@@ -795,48 +873,48 @@ RETOURNE UNIQUEMENT un JSON valide :
                     st.warning("Réponse non structurée. Voici la réponse brute :")
                     st.markdown(raw_res)
             except Exception as e:
-                st.error(f"Erreur : {e}")
+                st.error(format_gemini_error(e))
 
-    # ---------- ÉTAPE B : Master-Prompt pour LMArena ----------
     st.subheader("📋 Étape B — Copie le MASTER-PROMPT vers LMArena")
     if st.button("⚙️ Générer / Actualiser le Master-Prompt 1", use_container_width=True, key="btn_mp1"):
         st.session_state.mp_store["mp1"] = build_master_prompt_1(project)
     if st.session_state.mp_store.get("mp1"):
         st.code(st.session_state.mp_store["mp1"], language="markdown")
-        st.caption("👆 Clique l'icône **copier** en haut à droite du bloc, colle dans **lmarena.ai** (Direct Chat → modèle Max), et reviens avec la réponse.")
+        st.caption("👆 Clique l'icône **copier** en haut à droite, colle dans **lmarena.ai** (Direct Chat → modèle Max), puis colle la réponse ci-dessous.")
 
-    # ---------- ÉTAPE C : Coller la réponse LMArena ----------
     st.subheader("💾 Étape C — Colle ici la réponse de LMArena")
-    lm_resp_1 = st.text_area("Réponse complète de LMArena", height=200, key=f"lm_resp_1_{rv}",
-                             placeholder='Colle ici le JSON (ou le texte) renvoyé par LMArena...')
+    lm_resp_1 = st.text_area("Réponse complète de LMArena", height=180, key=f"lm_resp_1_{rv}",
+                             placeholder="Colle ici le JSON (ou le texte) renvoyé par LMArena...")
     if st.button("💾 Mémoriser la stratégie & les spots", type="primary", use_container_width=True, key="btn_ingest_1"):
         if not lm_resp_1.strip():
             st.warning("Colle d'abord la réponse de LMArena.")
         else:
             parsed = extract_json_object(lm_resp_1)
             if not parsed and active_profile:
-                with st.spinner("Gemini structure la réponse de LMArena..."):
-                    parsed, elapsed = structure_with_gemini(
-                        lm_resp_1,
-                        '{"diagnostic_strategique": "...", "brief": {...}, "spots": [{"id": "spot_1", "angle": "...", "funnel": "...", "persona_specifique": "...", "decor_specifique": "...", "style": "...", "voix": "...", "motion": true, "end_card": "...", "afficher_prix": false, "pourquoi_ca_vend": "...", "script_brut": "..."}]}',
-                        active_profile["api_key"], selected_model,
-                    )
-                    log_benchmark(project, "Structuration réponse LMArena", selected_model, elapsed)
+                try:
+                    with st.spinner("Gemini structure la réponse de LMArena..."):
+                        parsed, elapsed = structure_with_gemini(
+                            lm_resp_1,
+                            '{"diagnostic_strategique": "...", "brief": {...}, "spots": [{"id": "spot_1", "angle": "...", "funnel": "...", "persona_specifique": "...", "decor_specifique": "...", "style": "...", "voix": "...", "motion": true, "end_card": "...", "afficher_prix": false, "pourquoi_ca_vend": "...", "script_brut": "..."}]}',
+                            active_profile["api_key"], selected_model,
+                        )
+                        log_benchmark(project, "Structuration réponse LMArena", active_profile["name"], selected_model, elapsed)
+                except Exception as e:
+                    st.error(format_gemini_error(e))
             if parsed:
                 count = try_fill_project_from_json(project, parsed)
                 st.session_state.refresh_v += 1
-                st.success(f"✅ {count} spot(s) mémorisé(s) ! Vérifie-les ci-dessous.")
+                st.success(f"✅ {count} spot(s) mémorisé(s) !")
                 st.rerun()
             else:
-                st.error("Impossible de structurer la réponse. Copie manuellement les scripts dans les zones ci-dessous.")
+                st.error("Réponse non reconnue en JSON. Vérifie ta clé Gemini pour la conversion automatique ou copie les scripts ci-dessous.")
 
-    # ---------- Résultats ----------
     if project.get("ai_diagnosis"):
         st.subheader("💡 Diagnostic & Améliorations proposées")
         st.info(project["ai_diagnosis"])
 
     if project.get("images_audit"):
-        with st.expander("🖼️ Audit du Lot d'Images Client", expanded=False):
+        with st.expander("🖼️ Audit du Lot d'Images Client & Prompts de Sublimation", expanded=True):
             project["images_audit"] = st.text_area("Audit visuel (éditable)", value=project["images_audit"], height=240, key=f"audit_edit_{rv}")
 
     nb = project["brief"].get("nb_spots", 5)
@@ -869,6 +947,7 @@ RETOURNE UNIQUEMENT un JSON valide :
             b["coordonnees"] = st.text_input("Coordonnées End-Card", value=b["coordonnees"], key=f"br_co_{rv}")
             b["couleurs_matieres"] = st.text_input("Couleurs & matières (sans #hex)", value=b["couleurs_matieres"], key=f"br_cm_{rv}")
 
+
 # ------------------------------------------------------------------------------
 # ONGLET 2 : STUDIO AUDIO (DICTION + SUNO + FLOW MUSIC via LMARENA)
 # ------------------------------------------------------------------------------
@@ -889,7 +968,6 @@ with tab2:
         value=sp.get("script_brut", ""), height=130, key=f"v3_sb_{chosen_id}_{rv}",
     )
 
-    # ---------- Option : Amélioration V2 par LMArena ----------
     with st.expander("✨ Option : faire améliorer ce script par LMArena (V2)", expanded=False):
         if st.button("⚙️ Générer le Master-Prompt d'amélioration", key=f"btn_imp_{chosen_id}", use_container_width=True):
             if sp["script_brut"].strip():
@@ -911,7 +989,6 @@ with tab2:
 
     st.divider()
 
-    # ---------- Master-Prompt 2 : Diction + Suno + Flow Music ----------
     st.subheader("📋 Étape A — Copie le MASTER-PROMPT Audio vers LMArena")
     if st.button("⚙️ Générer le Master-Prompt 2 (Diction + Suno Pro + Flow Music)", type="primary", use_container_width=True, key=f"btn_mp2_{chosen_id}"):
         if not sp["script_brut"].strip():
@@ -922,20 +999,23 @@ with tab2:
         st.code(st.session_state.mp_store[f"mp2_{chosen_id}"], language="markdown")
 
     st.subheader("💾 Étape B — Colle la réponse de LMArena")
-    lm_resp_2 = st.text_area("Réponse JSON de LMArena (script_poli + pack_suno + pack_flow_music)", height=180, key=f"lm_resp_2_{chosen_id}_{rv}")
+    lm_resp_2 = st.text_area("Réponse JSON de LMArena (script_poli + pack_suno + pack_flow_music)", height=160, key=f"lm_resp_2_{chosen_id}_{rv}")
     if st.button("💾 Mémoriser le pack audio", type="primary", use_container_width=True, key=f"btn_ingest_2_{chosen_id}"):
         if not lm_resp_2.strip():
             st.warning("Colle d'abord la réponse de LMArena.")
         else:
             parsed = extract_json_object(lm_resp_2)
             if not parsed and active_profile:
-                with st.spinner("Gemini structure la réponse..."):
-                    parsed, elapsed = structure_with_gemini(
-                        lm_resp_2,
-                        '{"script_poli": "...", "pack_suno": "...", "pack_flow_music": "..."}',
-                        active_profile["api_key"], selected_model,
-                    )
-                    log_benchmark(project, f"Structuration pack audio ({sp['code']})", selected_model, elapsed)
+                try:
+                    with st.spinner("Gemini structure la réponse..."):
+                        parsed, elapsed = structure_with_gemini(
+                            lm_resp_2,
+                            '{"script_poli": "...", "pack_suno": "...", "pack_flow_music": "..."}',
+                            active_profile["api_key"], selected_model,
+                        )
+                        log_benchmark(project, f"Structuration pack audio ({sp['code']})", active_profile["name"], selected_model, elapsed)
+                except Exception as e:
+                    st.error(format_gemini_error(e))
             if parsed:
                 sp["script_poli"] = str(parsed.get("script_poli", ""))
                 sp["pack_suno"] = str(parsed.get("pack_suno", ""))
@@ -946,10 +1026,9 @@ with tab2:
             else:
                 sp["pack_suno"] = strip_code_fences(lm_resp_2)
                 st.session_state.refresh_v += 1
-                st.info("Réponse non-JSON : texte mémorisé tel quel dans le Pack Suno.")
+                st.info("Texte mémorisé tel quel dans le Pack Suno.")
                 st.rerun()
 
-    # ---------- Affichage des livrables ----------
     if sp.get("script_poli"):
         st.subheader("🎙️ Script Poli (à copier dans ElevenLabs / Google AI Studio TTS)")
         st.code(sp["script_poli"], language="text")
@@ -957,7 +1036,7 @@ with tab2:
     with c_aud1:
         if sp.get("pack_suno"):
             st.subheader("🎵 Option A — Pack Suno Pro")
-            st.text_area("Suno Pro (Lyrics + Style + Exclude)", value=sp["pack_suno"], height=250, key=f"v3_suno_{chosen_id}_{rv}")
+            st.text_area("Suno Pro (Lyrics + Style + Exclude)", value=sp["pack_suno"], height=240, key=f"v3_suno_{chosen_id}_{rv}")
     with c_aud2:
         if sp.get("pack_flow_music"):
             st.subheader("🎹 Option B — Google Flow Music")
@@ -969,12 +1048,13 @@ with tab2:
                 "- **Suno Pro** : Audio Influence `75–85 %` | Weirdness `15–20 %`"
             )
 
+
 # ------------------------------------------------------------------------------
 # ONGLET 3 : AUDIO MP3 → IMAGES 9:16 → VIDÉO & AD COPY
 # ------------------------------------------------------------------------------
 with tab3:
     st.header("3. Audio MP3 → Images 9:16 → Vidéo & Textes Pub")
-    st.caption("⚠️ **LMArena ne peut pas écouter l'audio.** Donc : **Gemini écoute et découpe** (Étape A), puis LMArena crée les images **avec connaissance des timecodes** (Étapes B & C).")
+    st.caption("⚠️ **LMArena ne peut pas écouter l'audio.** Gemini écoute et découpe tes timecodes (Étape A), puis LMArena crée les prompts Images & Vidéo parfaitement synchronisés (Étapes B & C).")
 
     nb = project["brief"].get("nb_spots", 5)
     spot_ids_3 = [f"spot_{i}" for i in range(1, nb + 1)]
@@ -997,9 +1077,8 @@ with tab3:
         sp3["audio_nom"] = audio_file.name
         if dur:
             sp3["audio_duree_sec"] = dur
-            st.info(f"Durée détectée : **{dur} secondes** (`{audio_file.name}`)")
+            st.info(f"Durée exacte détectée : **{dur} secondes** (`{audio_file.name}`)")
 
-    # ---------- ÉTAPE A : Gemini écoute (OBLIGATOIRE — natif audio) ----------
     st.subheader("🎧 Étape A — Gemini écoute & découpe l'audio (timecodes réels)")
     if st.button("🎧 Lancer l'écoute Gemini", type="primary", use_container_width=True, key=f"btn_listen_{sid3}"):
         if not active_profile:
@@ -1014,14 +1093,15 @@ with tab3:
                         project["system_memory"],
                         build_audio_listen_prompt(project, sp3),
                         audio=(audio_file.name, audio_bytes, guess_mime_type(audio_file.name, "audio/mpeg")),
-                        temperature=0.3,
+                        temperature=0.2,
                     )
                 sp3["audio_analysis"] = res
-                log_benchmark(project, f"Écoute audio ({sp3['code']})", selected_model, elapsed)
+                log_benchmark(project, f"Écoute audio ({sp3['code']})", active_profile["name"], selected_model, elapsed)
+                st.session_state.mp_store.pop(f"mp3_{sid3}", None)
                 st.success(f"Découpage audio prêt en {elapsed} s !")
                 st.rerun()
             except Exception as e:
-                st.error(f"Erreur : {e}")
+                st.error(format_gemini_error(e))
 
     if sp3.get("audio_analysis"):
         with st.expander("📊 Découpage audio mémorisé (timecodes)", expanded=True):
@@ -1029,7 +1109,6 @@ with tab3:
 
     st.divider()
 
-    # ---------- ÉTAPE B : Master-Prompt Images → LMArena ----------
     st.subheader("📋 Étape B — MASTER-PROMPT Images 9:16 → LMArena")
     if st.button("⚙️ Générer le Master-Prompt 3 (Images Ingrédients 9:16)", use_container_width=True, key=f"btn_mp3_{sid3}"):
         if not sp3.get("audio_analysis") and not (sp3.get("script_poli") or sp3.get("script_brut")):
@@ -1040,12 +1119,13 @@ with tab3:
         st.code(st.session_state.mp_store[f"mp3_{sid3}"], language="markdown")
         st.caption("👆 Copie → colle dans LMArena (modèle Max) → reviens avec la réponse.")
 
-    lm_resp_3 = st.text_area("Colle ici les prompts images renvoyés par LMArena", height=200, key=f"lm_resp_3_{sid3}_{rv}")
+    lm_resp_3 = st.text_area("Colle ici les prompts images renvoyés par LMArena", height=180, key=f"lm_resp_3_{sid3}_{rv}")
     if st.button("💾 Mémoriser les Prompts Images", type="primary", use_container_width=True, key=f"btn_ingest_3_{sid3}"):
         if not lm_resp_3.strip():
             st.warning("Colle d'abord la réponse de LMArena.")
         else:
             sp3["prompts_images"] = strip_code_fences(lm_resp_3)
+            st.session_state.mp_store.pop(f"mp4_{sid3}", None)
             st.session_state.refresh_v += 1
             st.success("Prompts Images mémorisés !")
             st.rerun()
@@ -1053,17 +1133,18 @@ with tab3:
     if sp3.get("prompts_images"):
         sp3["prompts_images"] = st.text_area(
             f"Prompts Images Ingrédients 9:16 ({sp3['code']}) — à générer dans LMArena",
-            value=sp3["prompts_images"], height=280, key=f"v3_pimg_{sid3}_{rv}",
+            value=sp3["prompts_images"], height=260, key=f"v3_pimg_{sid3}_{rv}",
         )
 
     st.divider()
 
-    # ---------- ÉTAPE C : Master-Prompt Vidéo → LMArena ----------
     st.subheader("🎬 Étape C — MASTER-PROMPT Vidéo + CapCut + Ad Copy → LMArena")
     c_e1, c_e2 = st.columns(2)
-    target_engine = c_e1.radio("Moteur vidéo cible",
-                               ["Google Flow (Omni — 3 s à 10 s)", "Google Vids (3 s à 7 s par Start Frame)"],
-                               horizontal=True, key=f"v3_eng_{sid3}")
+    target_engine = c_e1.radio(
+        "Moteur vidéo cible",
+        ["Google Flow (Omni 2.1 — 3 s à 10 s)", "Google Vids (3 s à 7 s par Start Frame)"],
+        horizontal=True, key=f"v3_eng_{sid3}",
+    )
     use_motion = c_e2.checkbox("Motion Design & pictogrammes lumineux", value=bool(sp3.get("motion", True)), key=f"v3_mot_{sid3}")
 
     if st.button("⚙️ Générer le Master-Prompt 4 (Vidéo + CapCut + Textes Pub)", use_container_width=True, key=f"btn_mp4_{sid3}"):
@@ -1074,7 +1155,7 @@ with tab3:
     if st.session_state.mp_store.get(f"mp4_{sid3}"):
         st.code(st.session_state.mp_store[f"mp4_{sid3}"], language="markdown")
 
-    lm_resp_4 = st.text_area("Colle ici la réponse complète de LMArena (Prompts Vidéo + Guide CapCut + Textes Pub)", height=220, key=f"lm_resp_4_{sid3}_{rv}")
+    lm_resp_4 = st.text_area("Colle ici la réponse complète de LMArena (Prompts Vidéo + Guide CapCut + Textes Pub)", height=200, key=f"lm_resp_4_{sid3}_{rv}")
     if st.button("💾 Mémoriser Prompts Vidéo + Guide + Ad Copy", type="primary", use_container_width=True, key=f"btn_ingest_4_{sid3}"):
         if not lm_resp_4.strip():
             st.warning("Colle d'abord la réponse de LMArena.")
@@ -1087,8 +1168,9 @@ with tab3:
     if sp3.get("prompts_video"):
         sp3["prompts_video"] = st.text_area(
             f"Prompts Vidéo, Guide CapCut & Textes Pub ({sp3['code']})",
-            value=sp3["prompts_video"], height=380, key=f"v3_pvid_{sid3}_{rv}",
+            value=sp3["prompts_video"], height=360, key=f"v3_pvid_{sid3}_{rv}",
         )
+
 
 # ------------------------------------------------------------------------------
 # ONGLET 4 : CHECKLIST & EXPORT
@@ -1123,16 +1205,16 @@ with tab4:
             st.metric(label, "✅ Fait" if done_flag else "⬜ En attente")
 
     st.divider()
-    st.subheader("⏱️ Journal des appels Gemini (gratuits)")
+    st.subheader("⏱️ Journal des appels Gemini (comparaison de tes comptes)")
     if project.get("benchmark_logs"):
         st.dataframe(project["benchmark_logs"], use_container_width=True)
     else:
-        st.caption("Les appels Gemini (nettoyage brief, écoute audio, structuration) apparaîtront ici.")
+        st.caption("Les appels Gemini (brief, audit photos, écoute audio, structuration) apparaîtront ici avec le compte et le modèle utilisé.")
 
     st.divider()
     st.subheader("🧠 Mémoire Système (injectée dans CHAQUE Master-Prompt LMArena)")
     project["system_memory"] = st.text_area(
-        "Règles ORBINOV + Andromeda 2.0 (c'est elle qui donne à LMArena la connaissance du flux)",
+        "Règles ORBINOV + Andromeda 2.0",
         value=project.get("system_memory", DEFAULT_SYSTEM_MEMORY), height=240, key=f"sysmem_{rv}",
     )
     if st.button("↩️ Réinitialiser la mémoire par défaut"):
