@@ -536,7 +536,7 @@ with st.sidebar:
     st.title("🎬 ORBINOV Studio V2")
     st.caption("Mode Pilote IA • Zéro saisie fastidieuse")
 
-    st.subheader("🔑 Mes Comptes API")
+    st.subheader("🔑 Connexion API (1 seule clé suffit)")
     profiles = st.session_state.api_profiles
     profile_names = [p["name"] for p in profiles]
 
@@ -545,35 +545,55 @@ with st.sidebar:
         selected_name = st.selectbox("Compte actif (1 clic)", options=profile_names, key="active_profile_name")
         active_profile = next((p for p in profiles if p["name"] == selected_name), None)
         if active_profile:
-            st.caption(f"Fournisseur : **{active_profile['provider']}**")
+            masked = active_profile["api_key"][:6] + "..." + active_profile["api_key"][-4:] if len(active_profile["api_key"]) > 10 else "****"
+            st.success(f"✅ Actif : **{active_profile['name']}** (`{masked}`)")
+            st.caption(f"Fournisseur : {active_profile['provider']}")
     else:
-        st.info("Ajoute ta clé Google AI Studio (gratuite) ci-dessous.")
+        st.info("Colle ta clé Google AI Studio (Gemini) ci-dessous puis clique sur **Activer / Enregistrer**.")
 
-    with st.expander("➕ Ajouter / Gérer mes comptes", expanded=not bool(profile_names)):
-        new_name = st.text_input("Nom du compte", placeholder="Ex. Compte 1 (Simple) / Compte 2 (Pro)", key="np_n")
+    with st.expander("➕ Ajouter ou changer de clé API", expanded=not bool(profile_names)):
         new_provider = st.selectbox(
-            "Fournisseur",
-            ["Google AI Studio (Gemini)", "OpenRouter (Compatible OpenAI)", "Arena API (api.arena.ai)"],
+            "1. Choisis le fournisseur",
+            ["Google AI Studio (Gemini)", "Arena API (api.arena.ai)", "OpenRouter (Compatible OpenAI)"],
             key="np_p",
         )
-        new_key = st.text_input("Clé API", type="password", key="np_k")
+        new_key = st.text_input(
+            "2. Colle ta clé API ici",
+            type="password",
+            placeholder="Ex. AIza... ou sk-arena-...",
+            key="np_k",
+        )
+        new_name = st.text_input(
+            "3. Nom du compte (optionnel)",
+            placeholder="Laisse vide pour nommer automatiquement",
+            key="np_n",
+        )
         new_url = ""
         if new_provider != "Google AI Studio (Gemini)":
             new_url = st.text_input(
                 "URL de base",
-                value="https://openrouter.ai/api/v1" if "OpenRouter" in new_provider else "https://api.arena.ai/v1",
+                value="https://api.arena.ai/v1" if "Arena" in new_provider else "https://openrouter.ai/api/v1",
                 key="np_u",
             )
         c1, c2 = st.columns(2)
-        if c1.button("💾 Enregistrer", use_container_width=True):
-            if new_name.strip() and new_key.strip():
-                updated = [p for p in profiles if p["name"] != new_name.strip()]
-                updated.append({"name": new_name.strip(), "provider": new_provider, "api_key": new_key.strip(), "base_url": new_url.strip()})
+        if c1.button("💾 Activer / Enregistrer", type="primary", use_container_width=True):
+            if not new_key.strip():
+                st.error("Colle d'abord ta clé API dans le champ 2.")
+            else:
+                auto_name = new_name.strip() or f"{new_provider.split(' ')[0]} #{len(profiles) + 1}"
+                updated = [p for p in profiles if p["name"] != auto_name]
+                updated.append({
+                    "name": auto_name,
+                    "provider": new_provider,
+                    "api_key": new_key.strip(),
+                    "base_url": new_url.strip(),
+                })
                 st.session_state.api_profiles = updated
                 save_api_profiles(updated)
-                st.success("Compte enregistré.")
+                st.session_state["active_profile_name"] = auto_name
+                st.success(f"Clé activée sous « {auto_name} » !")
                 st.rerun()
-        if active_profile and c2.button("🗑️ Supprimer", use_container_width=True):
+        if active_profile and c2.button("🗑️ Supprimer actif", use_container_width=True):
             updated = [p for p in profiles if p["name"] != active_profile["name"]]
             st.session_state.api_profiles = updated
             save_api_profiles(updated)
